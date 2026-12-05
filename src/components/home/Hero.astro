@@ -1,0 +1,966 @@
+---
+/**
+ * Dark premium two-column hero — denser transformation-wall campaign.
+ *
+ * Preserved for comparison / restore:
+ * - Hero.transformation-wall.astro — first wall pass (larger tiles)
+ * - Hero.atmosphere.astro — Ø watermark + charcoal/teal wash
+ * - Hero.portrait-cutout.astro — flat cutout (pre-atmosphere)
+ * - Hero.campaign-cutout.astro
+ * - Hero.cinematic.astro
+ * - Hero.editorial-light.astro
+ * - Hero.hybrid-split.astro
+ * - Hero.cutout.astro
+ * - Hero.campaign-jpg.astro
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import RotatingWord from './RotatingWord';
+import Button from '../ui/Button.astro';
+import { site } from '../../data/site';
+import heroPortrait from '../../assets/home/hero/kyle-dumbbells-cutout.png';
+
+import helenBefore from '../../assets/home/transformations/pairs/helen-before.jpg';
+import helenAfter from '../../assets/home/transformations/pairs/helen-after.jpg';
+import jacobBefore from '../../assets/home/transformations/pairs/jacob-before.jpg';
+import jacobAfter from '../../assets/home/transformations/pairs/jacob-after.jpg';
+import mollyBefore from '../../assets/home/transformations/pairs/molly-before.jpg';
+import mollyAfter from '../../assets/home/transformations/pairs/molly-after.jpg';
+import davideBefore from '../../assets/home/transformations/pairs/davide-before.jpg';
+import davideAfter from '../../assets/home/transformations/pairs/davide-after.jpg';
+import nickBefore from '../../assets/home/transformations/pairs/nick-before.jpg';
+import nickAfter from '../../assets/home/transformations/pairs/nick-after.jpg';
+import leeBefore from '../../assets/home/transformations/pairs/lee-before.jpg';
+import leeAfter from '../../assets/home/transformations/pairs/lee-after.jpg';
+import aliBefore from '../../assets/home/transformations/pairs/ali-before.jpg';
+import aliAfter from '../../assets/home/transformations/pairs/ali-after.jpg';
+import andrewBefore from '../../assets/home/transformations/pairs/andrew-before.jpg';
+import andrewAfter from '../../assets/home/transformations/pairs/andrew-after.jpg';
+import evieBefore from '../../assets/home/transformations/pairs/evie-before.jpg';
+import evieAfter from '../../assets/home/transformations/pairs/evie-after.jpg';
+import kyleBefore from '../../assets/home/transformations/pairs/kyle-before.jpg';
+import kyleAfter from '../../assets/home/transformations/pairs/kyle-after.jpg';
+
+/**
+ * Dense results wall — clean cropped OVERR1DE panels only (no branded composites).
+ * All 20 approved pair panels; fill order avoids adjacent / near repeats.
+ */
+const wallUnique: ImageMetadata[] = [
+  helenAfter,
+  jacobBefore,
+  mollyAfter,
+  davideBefore,
+  nickAfter,
+  leeBefore,
+  aliAfter,
+  andrewBefore,
+  evieAfter,
+  kyleBefore,
+  helenBefore,
+  jacobAfter,
+  mollyBefore,
+  davideAfter,
+  nickBefore,
+  leeAfter,
+  aliBefore,
+  andrewAfter,
+  evieBefore,
+  kyleAfter,
+];
+
+/** Assumed densest desktop column count — keeps left/above neighbours distinct */
+const WALL_COLS = 20;
+const WALL_COUNT = 180;
+
+const wallTiles: ImageMetadata[] = (() => {
+  const tiles: ImageMetadata[] = [];
+  for (let i = 0; i < WALL_COUNT; i++) {
+    const col = i % WALL_COLS;
+    const left = col > 0 ? tiles[i - 1] : undefined;
+    const left2 = col > 1 ? tiles[i - 2] : undefined;
+    const above = i >= WALL_COLS ? tiles[i - WALL_COLS] : undefined;
+    const aboveLeft = i >= WALL_COLS && col > 0 ? tiles[i - WALL_COLS - 1] : undefined;
+    const aboveRight = i >= WALL_COLS && col < WALL_COLS - 1 ? tiles[i - WALL_COLS + 1] : undefined;
+
+    const blocked = new Set(
+      [left, left2, above, aboveLeft, aboveRight].filter(Boolean) as ImageMetadata[],
+    );
+
+    let candidates = wallUnique.filter((img) => !blocked.has(img));
+    if (candidates.length === 0) {
+      candidates = wallUnique.filter((img) => img !== left && img !== above);
+    }
+    if (candidates.length === 0) candidates = wallUnique;
+
+    // Stable pick across candidates — spreads people rather than cycling the same order
+    tiles.push(candidates[(i * 13 + col * 3) % candidates.length]!);
+  }
+  return tiles;
+})();
+---
+
+<section
+  class="hero-portrait relative isolate min-h-svh overflow-x-clip bg-obsidian text-white"
+  aria-label="Hero"
+  data-hero-surface="dark"
+>
+  <!-- Full-bleed results wall — extends under copy, fades to Obsidian left -->
+  <div class="hero-wall hero-enter-wall pointer-events-none absolute inset-0 z-0 select-none" aria-hidden="true">
+    <div class="hero-wall-grid">
+      {
+        wallTiles.map((src, i) => (
+          <Image
+            src={src}
+            alt=""
+            class="hero-wall-tile"
+            widths={[80, 120, 180]}
+            sizes="(max-width: 1023px) 12vw, 6vw"
+            loading={i < 24 ? 'eager' : 'lazy'}
+            quality={50}
+            format="webp"
+          />
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- Smooth Obsidian dissolve — strongest behind copy, soft elsewhere -->
+  <div class="hero-wall-fade pointer-events-none absolute inset-0 z-[1]" aria-hidden="true"></div>
+
+  <div class="hero-portrait-shell relative z-10 mx-auto grid min-h-svh w-full grid-cols-1 lg:grid-cols-12 lg:items-stretch">
+    <!--
+      Mobile: full-height cinematic overlay — Kyle right-anchored, copy left.
+      Desktop: copy left / portrait right — unchanged.
+    -->
+    <div
+      class="hero-portrait-copy relative z-30 flex min-w-0 flex-col justify-end px-[var(--gutter)] pb-10 pt-[calc(var(--header-height)+1.15rem)] text-left sm:pb-12 lg:col-span-7 lg:justify-center lg:pb-20 lg:pr-6 lg:pt-[calc(var(--header-height)+1.5rem)] xl:pr-8"
+    >
+      <div class="hero-portrait-copy-inner w-full min-w-0">
+        <p
+          class="hero-enter hero-enter--eyebrow hero-portrait-eyebrow mb-2.5 font-body text-[0.6875rem] font-medium tracking-[0.16em] text-white/70 uppercase md:mb-5 md:text-[0.75rem] md:tracking-[0.2em]"
+        >
+          Premium online physique coaching
+        </p>
+
+        <h1 class="font-display-hero hero-portrait-headline min-w-0 leading-[0.92] text-white md:leading-[0.88]">
+          <span class="hero-enter hero-enter--headline hero-portrait-static block">
+            <span class="hero-static-line">OVERRIDE</span>
+            <span class="hero-static-line">YOUR</span>
+          </span>
+          <span class="hero-enter hero-enter--rotate hero-portrait-rotate mt-1.5 block md:mt-2">
+            <RotatingWord client:load />
+          </span>
+        </h1>
+
+        <p class="hero-enter hero-enter--lede hero-portrait-lede mt-3.5 font-body text-[1.0625rem] leading-relaxed text-glacier/90 md:mt-4 md:text-[1.125rem] md:leading-[1.7]">
+          {site.description}
+        </p>
+
+        <div class="hero-enter hero-enter--actions hero-portrait-actions mt-5 flex w-full min-w-0 flex-col gap-2.5 sm:mt-8 sm:gap-3 md:mt-10 lg:flex-row lg:flex-wrap lg:items-stretch">
+          <Button href="/apply" variant="primary" arrow class="hero-portrait-btn">
+            Start your transformation
+          </Button>
+          <Button href="/results" variant="secondary" arrow class="hero-portrait-btn">
+            View client results
+          </Button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="hero-portrait-stage relative z-10 min-w-0 overflow-visible lg:col-span-5 lg:min-h-svh"
+    >
+      <!-- Soft charcoal pool for portrait separation — no teal / neon -->
+      <div class="hero-portrait-depth pointer-events-none absolute inset-0 z-[1]" aria-hidden="true"></div>
+
+      <Image
+        src={heroPortrait}
+        alt="ØVERR1DE coach Kyle Fuller holding dumbbells"
+        class="hero-portrait-photo absolute bottom-0 z-[2] select-none"
+        widths={[480, 682, 1364]}
+        sizes="(max-width: 1023px) min(92vw, 34rem), min(42vw, 34rem)"
+        loading="eager"
+        fetchpriority="high"
+        quality={95}
+        format="webp"
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-portrait {
+    background-color: #08090b;
+    --hero-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --hero-portrait-x: 0px;
+    --hero-portrait-scale: 1;
+  }
+
+  .hero-portrait-copy {
+    background-color: transparent;
+  }
+
+  .hero-portrait-stage {
+    background-color: transparent;
+  }
+
+  /*
+    Denser wall: tiles ~30–40% smaller than the prior stage-bound pass
+    (≈18–22 columns on desktop). Right-weighted origin; left handled by fade.
+  */
+  .hero-wall {
+    overflow: hidden;
+  }
+
+  .hero-wall-grid {
+    position: absolute;
+    inset: -8% -6% -10% -2%;
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 0;
+    height: 116%;
+    opacity: 0.22;
+    filter: grayscale(1) brightness(0.66) contrast(1.08);
+    transform: scale(1.06);
+    transform-origin: 72% 48%;
+  }
+
+  /* —— Cinematic entrance (one-shot, ~1.2s) —— */
+  .hero-enter-wall {
+    animation: hero-fade-in 950ms var(--hero-ease) both;
+  }
+
+  .hero-enter {
+    animation: hero-copy-in 680ms var(--hero-ease) both;
+  }
+
+  .hero-enter--eyebrow {
+    animation-delay: 160ms;
+  }
+
+  .hero-enter--headline {
+    animation-delay: 260ms;
+  }
+
+  .hero-enter--rotate {
+    animation-delay: 340ms;
+  }
+
+  .hero-enter--lede {
+    animation-delay: 440ms;
+  }
+
+  .hero-enter--actions {
+    animation-delay: 540ms;
+  }
+
+  @keyframes hero-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes hero-copy-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes hero-portrait-in {
+    from {
+      opacity: 0;
+      transform: translateX(var(--hero-portrait-x, 0px)) translateY(16px) scale(var(--hero-portrait-scale, 1));
+    }
+    to {
+      opacity: 1;
+      transform: translateX(var(--hero-portrait-x, 0px)) translateY(0) scale(var(--hero-portrait-scale, 1));
+    }
+  }
+
+  .hero-wall-tile {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  /* Subtle crop shifts so necessary repeats read less identical */
+  .hero-wall-tile:nth-child(3n) {
+    object-position: center 18%;
+  }
+
+  .hero-wall-tile:nth-child(3n + 1) {
+    object-position: center top;
+  }
+
+  .hero-wall-tile:nth-child(3n + 2) {
+    object-position: 45% 28%;
+  }
+
+  .hero-wall-fade {
+    background:
+      linear-gradient(
+        90deg,
+        #08090b 0%,
+        #08090b 22%,
+        rgba(8, 9, 11, 0.96) 38%,
+        rgba(8, 9, 11, 0.72) 52%,
+        rgba(8, 9, 11, 0.28) 68%,
+        transparent 84%
+      ),
+      linear-gradient(180deg, #08090b 0%, rgba(8, 9, 11, 0.7) 7%, transparent 20%),
+      linear-gradient(0deg, #08090b 0%, rgba(8, 9, 11, 0.75) 9%, transparent 26%);
+  }
+
+  .hero-portrait-depth {
+    background: radial-gradient(
+      62% 68% at 52% 48%,
+      rgba(8, 9, 11, 0.38) 0%,
+      rgba(8, 9, 11, 0.12) 44%,
+      transparent 76%
+    );
+  }
+
+  .hero-portrait-photo {
+    top: calc(var(--header-height) + 1.15rem);
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: calc(100% - var(--header-height) - 1.15rem);
+    object-fit: contain;
+    object-position: 58% bottom;
+    filter: none;
+    transform: translateX(var(--hero-portrait-x)) scale(var(--hero-portrait-scale));
+    transform-origin: center 18%;
+    animation: hero-portrait-in 900ms var(--hero-ease) 80ms both;
+    -webkit-mask-image: linear-gradient(
+      180deg,
+      #000 0%,
+      #000 72%,
+      rgba(0, 0, 0, 0.72) 88%,
+      rgba(0, 0, 0, 0.28) 96%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      180deg,
+      #000 0%,
+      #000 72%,
+      rgba(0, 0, 0, 0.72) 88%,
+      rgba(0, 0, 0, 0.28) 96%,
+      transparent 100%
+    );
+  }
+
+  .hero-portrait-headline {
+    font-size: clamp(2.55rem, 8.6vw, 4.05rem);
+    font-stretch: 118%;
+    font-variation-settings: "wght" 900, "wdth" 118;
+  }
+
+  .hero-portrait-rotate {
+    min-height: 1.15em;
+  }
+
+  .hero-portrait-lede {
+    max-width: 28rem;
+  }
+
+  :global(.hero-portrait-btn) {
+    width: 100%;
+    min-height: 3.25rem;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 1024px) {
+    :global(.hero-portrait-btn) {
+      width: auto;
+      flex: 0 0 auto;
+      min-height: 3.5rem;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .hero-portrait-headline {
+      font-size: clamp(3.35rem, 5.4vw + 0.5rem, 5.15rem);
+      font-stretch: 122%;
+      font-variation-settings: "wght" 900, "wdth" 122;
+    }
+
+    .hero-wall-grid {
+      grid-template-columns: repeat(14, minmax(0, 1fr));
+      opacity: 0.23;
+    }
+
+    .hero-portrait-lede {
+      max-width: 34rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hero-portrait-copy {
+      background-color: transparent;
+      padding-left: max(var(--gutter), calc((100vw - var(--container-max)) / 2 + var(--gutter)));
+    }
+
+    .hero-portrait-copy-inner {
+      max-width: none;
+      width: 100%;
+    }
+
+    .hero-portrait-stage {
+      position: relative;
+      min-height: 100svh;
+    }
+
+    .hero-portrait-headline {
+      /* ~8–10% above the prior wall hero */
+      font-size: clamp(3.4rem, 3.2vw + 0.5rem, 5.15rem);
+      font-stretch: 118%;
+      font-variation-settings: "wght" 900, "wdth" 118;
+    }
+
+    .hero-portrait-static {
+      display: block;
+    }
+
+    .hero-static-line {
+      display: inline;
+    }
+
+    .hero-static-line + .hero-static-line::before {
+      content: '\00a0';
+    }
+
+    .hero-portrait-static,
+    .hero-portrait-rotate {
+      white-space: nowrap;
+    }
+
+    .hero-portrait-lede {
+      max-width: 42rem;
+    }
+
+    .hero-portrait-photo {
+      object-position: 52% bottom;
+      max-width: min(100%, 36rem);
+      margin-left: auto;
+      margin-right: max(0rem, calc((100vw - var(--container-max)) / 2 * 0.05));
+      /* ~60–76px toward page centre at typical desktop widths */
+      --hero-portrait-x: -4rem;
+    }
+
+    .hero-wall-grid {
+      /* ~30–40% smaller tiles vs prior stage-bound 4–5 col wall */
+      grid-template-columns: repeat(18, minmax(0, 1fr));
+      inset: -6% -4% -8% -14%;
+      opacity: 0.24;
+      transform-origin: 58% 46%;
+    }
+
+    .hero-wall-fade {
+      /* Darker under copy/CTAs; portrait side stays readable/visible */
+      background:
+        linear-gradient(
+          90deg,
+          #08090b 0%,
+          #08090b 14%,
+          rgba(8, 9, 11, 0.99) 24%,
+          rgba(8, 9, 11, 0.96) 36%,
+          rgba(8, 9, 11, 0.86) 46%,
+          rgba(8, 9, 11, 0.52) 56%,
+          rgba(8, 9, 11, 0.18) 66%,
+          rgba(8, 9, 11, 0.05) 76%,
+          transparent 86%
+        ),
+        linear-gradient(180deg, #08090b 0%, rgba(8, 9, 11, 0.55) 6%, transparent 16%),
+        linear-gradient(0deg, #08090b 0%, rgba(8, 9, 11, 0.7) 8%, transparent 24%);
+    }
+
+    .hero-portrait-depth {
+      background: radial-gradient(
+        70% 72% at 46% 48%,
+        rgba(8, 9, 11, 0.34) 0%,
+        rgba(8, 9, 11, 0.1) 46%,
+        transparent 78%
+      );
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .hero-portrait-headline {
+      font-size: clamp(4rem, 3.85vw, 5.8rem);
+      font-stretch: 118%;
+      font-variation-settings: "wght" 900, "wdth" 118;
+    }
+
+    .hero-portrait-actions {
+      flex-wrap: nowrap;
+    }
+
+    .hero-portrait-lede {
+      max-width: 44rem;
+    }
+
+    .hero-portrait-photo {
+      object-position: 50% bottom;
+      max-width: min(100%, 40rem);
+      --hero-portrait-x: -4.75rem;
+    }
+
+    .hero-wall-grid {
+      grid-template-columns: repeat(20, minmax(0, 1fr));
+      opacity: 0.23;
+    }
+  }
+
+  @media (min-width: 1536px) {
+    .hero-portrait-headline {
+      font-size: clamp(4.5rem, 3.6vw, 6.25rem);
+      font-stretch: 120%;
+      font-variation-settings: "wght" 900, "wdth" 120;
+    }
+
+    .hero-portrait-photo {
+      --hero-portrait-x: -5rem;
+    }
+
+    .hero-wall-grid {
+      grid-template-columns: repeat(22, minmax(0, 1fr));
+    }
+  }
+
+  /* —— Mobile / small tablet: cinematic overlay —— */
+  @media (max-width: 1023px) {
+    /*
+      Lock hero height to svh only — NOT dvh.
+      iOS Safari toolbar expand/collapse changes dvh mid-scroll, which resized the
+      absolute portrait stage independently of the copy and felt like parallax.
+      Fixed svh keeps wall + portrait + copy scrolling as one cohesive section.
+    */
+    .hero-portrait {
+      height: 100svh;
+      min-height: 100svh;
+      max-height: 100svh;
+      overflow: hidden;
+    }
+
+    .hero-portrait-shell {
+      position: relative;
+      display: block;
+      height: 100%;
+      min-height: 0;
+    }
+
+    /* Stage locked to the right — Kyle fills hero height without eating copy */
+    .hero-portrait-stage {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 38%;
+      z-index: 10;
+      min-height: 0;
+      height: auto;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .hero-portrait-photo {
+      top: calc(var(--header-height) * -0.12);
+      right: -22%;
+      left: auto;
+      bottom: -10%;
+      width: 152%;
+      height: 118%;
+      max-width: none;
+      margin: 0;
+      object-fit: contain;
+      object-position: right top;
+      /* Further right on mobile — keep face / upper body in frame */
+      --hero-portrait-x: 8vw;
+      --hero-portrait-scale: 1.26;
+      transform-origin: right top;
+      /* Soft bottom dissolve into Obsidian; keep torso/face sharp */
+      -webkit-mask-image: linear-gradient(
+        180deg,
+        #000 0%,
+        #000 84%,
+        rgba(0, 0, 0, 0.88) 93%,
+        rgba(0, 0, 0, 0.35) 98%,
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        180deg,
+        #000 0%,
+        #000 84%,
+        rgba(0, 0, 0, 0.88) 93%,
+        rgba(0, 0, 0, 0.35) 98%,
+        transparent 100%
+      );
+    }
+
+    .hero-portrait-copy {
+      position: relative;
+      z-index: 30;
+      height: 100%;
+      min-height: 0;
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      justify-content: flex-end;
+      /* Tighter top gap under sticky header — less empty air above copy */
+      padding-top: calc(var(--header-height) + 0.65rem);
+      padding-bottom: max(1.75rem, env(safe-area-inset-bottom, 0px) + 1.25rem);
+      background: transparent;
+    }
+
+    /*
+      Readability veil lives on the copy layer (above Kyle, below text).
+      Stronger left→right wash so wider headline/lede stay legible.
+    */
+    .hero-portrait-copy::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(
+          92deg,
+          #08090b 0%,
+          #08090b 34%,
+          rgba(8, 9, 11, 0.97) 48%,
+          rgba(8, 9, 11, 0.62) 60%,
+          rgba(8, 9, 11, 0.22) 70%,
+          transparent 82%
+        ),
+        linear-gradient(
+          0deg,
+          #08090b 0%,
+          rgba(8, 9, 11, 0.92) 12%,
+          rgba(8, 9, 11, 0.4) 28%,
+          transparent 44%
+        );
+    }
+
+    .hero-portrait-copy-inner {
+      position: relative;
+      z-index: 1;
+      /* Full hero content width — headline is no longer capped to ~52vw */
+      width: 100%;
+      max-width: none;
+      /* Stable lift — avoid dvh so iOS chrome changes don’t reflow copy vs portrait */
+      margin-bottom: clamp(0.25rem, 4svh, 2.75rem);
+    }
+
+    .hero-portrait-eyebrow {
+      font-size: 0.625rem;
+      letter-spacing: 0.12em;
+      line-height: 1.35;
+      max-width: 100%;
+    }
+
+    .hero-portrait-headline {
+      width: 100%;
+      max-width: none;
+      /* Sized so LIMITATIONS. fits the content gutter from 320→430 */
+      font-size: clamp(2.15rem, 8.4vw, 3.05rem);
+      font-stretch: 110%;
+      font-variation-settings: "wght" 900, "wdth" 110;
+      letter-spacing: -0.022em;
+    }
+
+    /* Intentional mobile stack: OVERRIDE / YOUR / KEYWORD */
+    .hero-portrait-static {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hero-static-line {
+      display: block;
+    }
+
+    .hero-portrait-rotate {
+      min-height: 1.12em;
+      width: 100%;
+      max-width: none;
+    }
+
+    .hero-portrait-rotate :global(.inline-grid) {
+      /* Keep CLS lock; allow full content width so words aren't clipped */
+      max-width: none;
+    }
+
+    .hero-portrait-lede {
+      /* Independent of headline — ~3–4 lines on common iPhone widths */
+      max-width: min(22.5rem, 100%);
+      font-size: 0.96875rem;
+      line-height: 1.55;
+    }
+
+    .hero-portrait-actions {
+      width: 100%;
+      gap: 0.6875rem;
+    }
+
+    :global(.hero-portrait-btn) {
+      width: 100%;
+      max-width: none;
+      min-height: 3.05rem;
+      padding-inline: 1.15rem;
+      padding-block: 0.85rem;
+      font-size: 0.78125rem;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    :global(.hero-portrait-btn .btn-arrow),
+    :global(.hero-portrait-btn svg) {
+      flex-shrink: 0;
+    }
+
+    .hero-portrait-depth {
+      background: radial-gradient(
+        58% 70% at 82% 42%,
+        rgba(8, 9, 11, 0.12) 0%,
+        rgba(8, 9, 11, 0.04) 42%,
+        transparent 72%
+      );
+    }
+
+    /* Wall muted and right-weighted — left reserved for copy */
+    .hero-wall {
+      contain: paint;
+    }
+
+    .hero-wall-grid {
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      inset: -4% -8% -6% 18%;
+      height: 110%;
+      opacity: 0.14;
+      transform: scale(1.1);
+      transform-origin: 82% 40%;
+      /*
+        Drop live CSS filters on mobile — grayscale/contrast filters force expensive
+        offscreen paints while scrolling the hero wall. Tone via opacity + fades instead.
+      */
+      filter: none;
+    }
+
+    /* Keep a dense-enough wall without painting all 180 tiles on small screens */
+    .hero-wall-tile:nth-child(n + 55) {
+      display: none;
+    }
+
+    /* Wall dissolve only — stays behind the shell so CTAs stay vivid */
+    .hero-wall-fade {
+      z-index: 1;
+      background:
+        linear-gradient(
+          90deg,
+          #08090b 0%,
+          rgba(8, 9, 11, 0.94) 22%,
+          rgba(8, 9, 11, 0.5) 46%,
+          rgba(8, 9, 11, 0.14) 64%,
+          transparent 84%
+        ),
+        linear-gradient(
+          180deg,
+          #08090b 0%,
+          rgba(8, 9, 11, 0.75) 5%,
+          rgba(8, 9, 11, 0.18) 14%,
+          transparent 26%
+        ),
+        linear-gradient(
+          0deg,
+          #08090b 0%,
+          rgba(8, 9, 11, 0.85) 8%,
+          rgba(8, 9, 11, 0.28) 22%,
+          transparent 40%
+        );
+    }
+  }
+
+  /* Narrow phones — keep LIMITATIONS. fully visible */
+  @media (max-width: 359px) {
+    .hero-portrait-headline {
+      font-size: clamp(1.95rem, 9.2vw, 2.35rem);
+      font-stretch: 106%;
+      font-variation-settings: "wght" 900, "wdth" 106;
+    }
+
+    .hero-portrait-lede {
+      max-width: 100%;
+      font-size: 0.9375rem;
+    }
+
+    :global(.hero-portrait-btn) {
+      font-size: 0.75rem;
+      letter-spacing: 0.015em;
+      padding-inline: 0.95rem;
+    }
+
+    .hero-portrait-stage {
+      left: 30%;
+    }
+
+    .hero-portrait-photo {
+      width: 165%;
+      right: -28%;
+      --hero-portrait-x: 7vw;
+      --hero-portrait-scale: 1.16;
+    }
+  }
+
+  @media (min-width: 360px) and (max-width: 389px) {
+    .hero-portrait-headline {
+      font-size: clamp(2.1rem, 8.6vw, 2.55rem);
+      font-stretch: 108%;
+      font-variation-settings: "wght" 900, "wdth" 108;
+    }
+
+    .hero-portrait-stage {
+      left: 34%;
+    }
+
+    .hero-portrait-photo {
+      width: 158%;
+      right: -24%;
+      --hero-portrait-x: 7.5vw;
+      --hero-portrait-scale: 1.2;
+    }
+  }
+
+  @media (min-width: 390px) and (max-width: 429px) {
+    .hero-portrait-headline {
+      font-size: clamp(2.35rem, 8.2vw, 2.85rem);
+    }
+
+    .hero-portrait-lede {
+      max-width: min(23.5rem, 100%);
+      font-size: 1rem;
+    }
+  }
+
+  @media (min-width: 430px) and (max-width: 767px) {
+    .hero-portrait-headline {
+      font-size: clamp(2.55rem, 7.4vw, 3.05rem);
+      font-stretch: 112%;
+      font-variation-settings: "wght" 900, "wdth" 112;
+    }
+
+    .hero-portrait-lede {
+      max-width: min(24.5rem, 100%);
+      font-size: 1rem;
+      line-height: 1.58;
+    }
+
+    .hero-portrait-stage {
+      left: 40%;
+    }
+
+    .hero-portrait-photo {
+      width: 148%;
+      right: -16%;
+      --hero-portrait-x: 8.5vw;
+      --hero-portrait-scale: 1.24;
+    }
+  }
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .hero-portrait-copy {
+      justify-content: center;
+      padding-bottom: 3rem;
+      padding-top: calc(var(--header-height) + 1.25rem);
+    }
+
+    .hero-portrait-copy-inner {
+      max-width: min(28rem, 54vw);
+    }
+
+    .hero-portrait-eyebrow {
+      font-size: 0.6875rem;
+      letter-spacing: 0.16em;
+    }
+
+    .hero-portrait-headline {
+      font-size: clamp(2.85rem, 5.6vw, 3.65rem);
+      font-stretch: 114%;
+      font-variation-settings: "wght" 900, "wdth" 114;
+    }
+
+    .hero-portrait-lede {
+      max-width: 24rem;
+      font-size: 1.0625rem;
+      line-height: 1.65;
+    }
+
+    :global(.hero-portrait-btn) {
+      width: 100%;
+      max-width: 22rem;
+      font-size: 0.8125rem;
+      letter-spacing: 0.03em;
+    }
+
+    .hero-portrait-stage {
+      left: 42%;
+    }
+
+    .hero-portrait-photo {
+      width: 135%;
+      right: -12%;
+      left: auto;
+      /* Restore pre-nudge tablet positioning — portrait shift is phone-focused */
+      --hero-portrait-x: 0px;
+      --hero-portrait-scale: 1.16;
+      transform-origin: right top;
+    }
+
+    .hero-wall-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      inset: -4% -6% -6% 28%;
+      opacity: 0.15;
+      transform-origin: 82% 42%;
+    }
+
+    .hero-wall-fade {
+      background:
+        linear-gradient(
+          105deg,
+          #08090b 0%,
+          #08090b 28%,
+          rgba(8, 9, 11, 0.97) 42%,
+          rgba(8, 9, 11, 0.7) 54%,
+          rgba(8, 9, 11, 0.25) 68%,
+          rgba(8, 9, 11, 0.05) 80%,
+          transparent 92%
+        ),
+        linear-gradient(180deg, #08090b 0%, rgba(8, 9, 11, 0.7) 6%, transparent 18%),
+        linear-gradient(0deg, #08090b 0%, rgba(8, 9, 11, 0.85) 9%, rgba(8, 9, 11, 0.28) 26%, transparent 42%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-enter-wall,
+    .hero-enter {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    .hero-portrait-photo {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: translateX(var(--hero-portrait-x, 0px)) scale(var(--hero-portrait-scale, 1)) !important;
+    }
+  }
+</style>

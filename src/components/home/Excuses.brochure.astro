@@ -1,0 +1,18 @@
+---
+import Container from '../ui/Container.astro';
+import ExcusesShowcase from './ExcusesShowcase';
+import { excuseItems } from '../../data/excuses';
+---
+
+<section class="bg-white text-obsidian" aria-labelledby="excuses-heading">
+  <Container class="pt-[clamp(3.25rem,7.5vw,7.25rem)] pb-[var(--section-y)]">
+    {/*
+      Replaces the previous coaching-features experience showcase.
+      Compare / restore:
+      - Experience.coaching-features.astro
+      - ExperienceShowcase.coaching-features.tsx
+      - ExperienceVisuals.coaching-features.tsx
+    */}
+    <ExcusesShowcase client:visible items={excuseItems} />
+  </Container>
+</section>

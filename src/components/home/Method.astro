@@ -1,0 +1,273 @@
+---
+import Container from '../ui/Container.astro';
+import { methodPhases } from '../../data/method';
+---
+
+<!--
+  Compact typography-led brand signature: SHRED. BUILD. REFINE.
+  Mobile trial: Ivory surface with Obsidian active type.
+  Desktop: full-width Obsidian (unchanged).
+  Position: after Excuses, before Shred Planner.
+  Restore previous informational layout: Method.pre-section-rhythm.astro
+-->
+<section
+  class="method-section bg-ivory text-obsidian lg:bg-obsidian lg:text-white"
+  aria-labelledby="method-heading"
+  data-method-section
+  id="method"
+  data-nav-surface="light"
+  data-nav-surface-lg="dark"
+>
+  <Container class="py-[clamp(2.2rem,4.8vw,3.8rem)] lg:py-[clamp(2.6rem,5.2vw,4.4rem)]">
+    <h2
+      id="method-heading"
+      class="method-eyebrow text-center font-body text-[0.6875rem] font-medium tracking-[0.18em] uppercase md:text-[0.75rem] md:tracking-[0.2em]"
+    >
+      THE ØVERR1DE METHOD
+    </h2>
+
+    <ol
+      class="method-phases mt-8 md:mt-9 lg:mt-10"
+      data-method-system
+      style="--method-progress: 0;"
+    >
+      {
+        methodPhases.map((phase, index) => (
+          <li class="method-phase" data-method-phase={index}>
+            <h3 class="method-phase-title font-display leading-none tracking-[-0.04em] uppercase">
+              {phase.title}
+            </h3>
+            <div class="method-phase-rule" aria-hidden="true" />
+            <p class="method-phase-number font-body tabular-nums">{phase.number}</p>
+            <p class="method-phase-tagline font-body">{phase.tagline}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </Container>
+</section>
+
+<style>
+  /* Mobile Ivory trial tokens */
+  .method-section {
+    --method-eyebrow: rgba(8, 9, 11, 0.45);
+    --method-muted: rgba(8, 9, 11, 0.38);
+    --method-muted-soft: rgba(8, 9, 11, 0.4);
+    --method-rule-muted: #cfcbc4;
+    --method-active-title: #08090b;
+    --method-active-rule: #08090b;
+    --method-active-number: rgba(8, 9, 11, 0.5);
+    --method-active-tagline: #2a2c30;
+    --method-color-duration: 220ms;
+  }
+
+  .method-eyebrow {
+    color: var(--method-eyebrow);
+  }
+
+  .method-phases {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(1.75rem, 4.5vw, 2.35rem);
+    margin-inline: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .method-phase {
+    min-width: 0;
+  }
+
+  .method-phase-title {
+    font-size: clamp(2.85rem, 12vw, 4.25rem);
+    color: var(--method-muted);
+    transition: color var(--method-color-duration) var(--ease-out);
+  }
+
+  .method-phase-rule {
+    margin-top: 0.85rem;
+    height: 1px;
+    width: 100%;
+    max-width: 7.5rem;
+    background: var(--method-rule-muted);
+    transition: background-color var(--method-color-duration) var(--ease-out);
+  }
+
+  .method-phase-number {
+    margin-top: 0.85rem;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--method-muted-soft);
+    transition: color var(--method-color-duration) var(--ease-out);
+  }
+
+  .method-phase-tagline {
+    margin-top: 0.4rem;
+    max-width: 16rem;
+    font-size: clamp(0.9875rem, 2.4vw, 1.0625rem);
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    color: var(--method-muted);
+    transition: color var(--method-color-duration) var(--ease-out);
+  }
+
+  .method-phase.is-active .method-phase-title {
+    color: var(--method-active-title);
+  }
+
+  .method-phase.is-active .method-phase-rule {
+    background: var(--method-active-rule);
+  }
+
+  .method-phase.is-active .method-phase-number {
+    color: var(--method-active-number);
+  }
+
+  .method-phase.is-active .method-phase-tagline {
+    color: var(--method-active-tagline);
+  }
+
+  @media (min-width: 768px) {
+    .method-phase-rule {
+      max-width: 8.5rem;
+    }
+  }
+
+  /* Desktop — restore Obsidian campaign tokens */
+  @media (min-width: 1024px) {
+    .method-section {
+      --method-eyebrow: rgba(255, 255, 255, 0.5);
+      --method-muted: rgba(255, 255, 255, 0.28);
+      --method-muted-soft: rgba(255, 255, 255, 0.22);
+      --method-rule-muted: rgba(255, 255, 255, 0.12);
+      --method-active-title: #ffffff;
+      --method-active-rule: var(--color-ice);
+      --method-active-number: rgba(255, 255, 255, 0.45);
+      --method-active-tagline: rgba(255, 255, 255, 0.7);
+    }
+
+    .method-phases {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: clamp(1.5rem, 3vw, 2.75rem);
+      row-gap: 0;
+    }
+
+    .method-phase-title {
+      font-size: clamp(2.65rem, 4.4vw, 4.75rem);
+      white-space: nowrap;
+    }
+
+    .method-phase-rule {
+      margin-top: 1rem;
+      max-width: none;
+      width: 100%;
+    }
+
+    .method-phase-number {
+      margin-top: 1rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.16em;
+    }
+
+    .method-phase-tagline {
+      margin-top: 0.45rem;
+      max-width: none;
+      font-size: 1.0625rem;
+      line-height: 1.5;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .method-phase-title,
+    .method-phase-rule,
+    .method-phase-number,
+    .method-phase-tagline {
+      transition: none !important;
+    }
+
+    .method-phase .method-phase-title {
+      color: var(--method-active-title);
+    }
+
+    .method-phase .method-phase-rule {
+      background: var(--method-active-rule);
+    }
+
+    .method-phase .method-phase-number {
+      color: var(--method-active-number);
+    }
+
+    .method-phase .method-phase-tagline {
+      color: var(--method-active-tagline);
+    }
+  }
+</style>
+
+<script>
+  function initMethodProgression() {
+    const section = document.querySelector<HTMLElement>('[data-method-section]');
+    const system = section?.querySelector<HTMLElement>('[data-method-system]');
+    if (!section || !system) return;
+    if (system.dataset.bound === 'true') return;
+    system.dataset.bound = 'true';
+
+    const phases = Array.from(system.querySelectorAll<HTMLElement>('[data-method-phase]'));
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const setProgress = (value: number) => {
+      const progress = Math.min(1, Math.max(0, value));
+      system.style.setProperty('--method-progress', String(progress));
+
+      // Illuminate each phase as progress advances (0 → 0.5 → 1).
+      // Activated stages stay lit; scrolling up reverses naturally.
+      phases.forEach((phase, index) => {
+        const threshold = index / Math.max(phases.length - 1, 1);
+        const active = index === 0 ? progress > 0.001 : progress >= threshold - 0.001;
+        phase.classList.toggle('is-active', active);
+      });
+    };
+
+    const sync = () => {
+      if (reduceMotion.matches) {
+        setProgress(1);
+        phases.forEach((phase) => phase.classList.add('is-active'));
+        return;
+      }
+
+      const rect = section.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const mid = rect.top + rect.height / 2;
+
+      /*
+        Scroll-linked progress using section centre:
+        - 0 while the section mid is still near the bottom of the viewport
+        - 1 when the section mid reaches viewport centre
+        All three phases are therefore active once the section is centred.
+      */
+      const start = vh * 0.88;
+      const end = vh * 0.5;
+      const raw = (start - mid) / Math.max(start - end, 1);
+      setProgress(raw);
+    };
+
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        sync();
+        ticking = false;
+      });
+    };
+
+    sync();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    reduceMotion.addEventListener('change', sync);
+  }
+
+  initMethodProgression();
+  document.addEventListener('astro:page-load', initMethodProgression);
+</script>

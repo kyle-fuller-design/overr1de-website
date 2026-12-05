@@ -1,0 +1,68 @@
+---
+/**
+ * Shared CTA button.
+ * Primary (Ice Teal) receives `.btn-ice-fill` — styles in `src/styles/global.css`.
+ * Interaction rules: DESIGN_SYSTEM.md §8
+ */
+interface Props {
+  href: string;
+  variant?: 'primary' | 'secondary' | 'outline' | 'onIce' | 'ghost';
+  class?: string;
+  arrow?: boolean;
+}
+
+const {
+  href,
+  variant = 'primary',
+  class: className = '',
+  arrow = false,
+} = Astro.props;
+
+const variants: Record<NonNullable<Props['variant']>, string> = {
+  /* Hover fill handled by .btn-ice-fill — no lift / scale */
+  primary: 'bg-ice text-obsidian focus-visible:outline-ice',
+  /* Outlined on dark → solid contrasting white fill */
+  secondary:
+    'border border-white/55 bg-transparent text-white hover:border-white hover:bg-white hover:text-obsidian',
+  /* Outlined on light → solid contrasting obsidian fill */
+  outline:
+    'border border-obsidian/25 bg-transparent text-obsidian hover:border-obsidian hover:bg-obsidian hover:text-white focus-visible:outline-obsidian',
+  onIce:
+    'bg-obsidian text-ice hover:bg-white hover:text-obsidian focus-visible:outline-obsidian',
+  ghost: 'bg-transparent text-white hover:text-ice',
+};
+
+const isPrimary = variant === 'primary';
+---
+
+<a
+  href={href}
+  class:list={[
+    'group inline-flex items-center justify-center gap-3 rounded-sm',
+    'px-7 py-3.5 md:px-9 md:py-4',
+    'font-body text-[0.8125rem] font-semibold tracking-[0.04em] uppercase',
+    !isPrimary && 'transition-[color,background-color,border-color] duration-[var(--duration-hover)] ease-[var(--ease-out)]',
+    variants[variant],
+    isPrimary && 'btn-ice-fill',
+    className,
+  ]}
+>
+  <span class:list={[isPrimary && 'btn-ice-fill__label', 'inline-flex items-center gap-3']}>
+    <slot />
+    {
+      arrow && (
+        <span class="btn-arrow" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path
+              d="M3 8h10M9 4l4 4-4 4"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="square"
+              stroke-linejoin="miter"
+            />
+          </svg>
+        </span>
+      )
+    }
+  </span>
+</a>

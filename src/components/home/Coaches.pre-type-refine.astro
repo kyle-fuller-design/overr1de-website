@@ -1,0 +1,97 @@
+---
+import Container from '../ui/Container.astro';
+import { coaches } from '../../data/coaches';
+---
+
+<section class="bg-obsidian text-white" aria-labelledby="coaches-heading">
+  <Container class="py-[var(--section-y)]">
+    <div class="max-w-4xl">
+      <p
+        class="mb-5 font-body text-[0.6875rem] font-medium tracking-[0.18em] text-white/50 uppercase md:mb-7 md:text-[0.75rem] md:tracking-[0.2em]"
+      >
+        Meet the coaches
+      </p>
+      <h2
+        id="coaches-heading"
+        class="font-display text-[clamp(2.35rem,6.5vw,4.75rem)] leading-[0.92] tracking-[-0.035em] text-white"
+      >
+        <span class="block">EXPERTISE BEHIND</span>
+        <span class="mt-1 block md:mt-2">YOUR RESULTS.</span>
+      </h2>
+      <p
+        class="mt-6 max-w-xl font-body text-[1.0625rem] leading-relaxed text-white/70 md:mt-8 md:text-[1.125rem] md:leading-[1.7]"
+      >
+        Online physique coaching led by {coaches.map((c) => c.name).join(' and ')}.
+      </p>
+    </div>
+
+    <ul class="mt-14 grid gap-12 md:mt-16 lg:mt-20 lg:grid-cols-2 lg:gap-14 xl:gap-20">
+      {
+        coaches.map((coach) => (
+          <li class="min-w-0">
+            <a
+              href={`/coaches/${coach.slug}`}
+              class="interact-lift group rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ice"
+              aria-label={`View profile — ${coach.name}`}
+            >
+              <div class="media-zoom relative aspect-[4/5] overflow-hidden bg-graphite">
+                {coach.portraitStatus === 'approved' && coach.portraitSrc ? (
+                  <img
+                    src={coach.portraitSrc}
+                    alt={coach.portraitAlt ?? coach.name}
+                    width={800}
+                    height={800}
+                    loading="lazy"
+                    decoding="async"
+                    class="absolute inset-0 h-full w-full object-cover object-[center_20%]"
+                  />
+                ) : (
+                  <>
+                    <div
+                      class="absolute inset-0 bg-[linear-gradient(165deg,#1a1d21_0%,#121416_50%,#08090b_100%)]"
+                      aria-hidden="true"
+                    />
+                    <p class="absolute top-5 left-5 font-body text-[0.6875rem] tracking-[0.16em] text-white/35 uppercase">
+                      Portrait pending
+                    </p>
+                  </>
+                )}
+              </div>
+
+              <div class="mt-6 md:mt-7">
+                <p class="font-body text-[0.6875rem] tracking-[0.16em] text-white/45 uppercase">
+                  {coach.role}
+                </p>
+                <h3 class="mt-2 font-display text-[clamp(1.75rem,3vw,2.5rem)] leading-none tracking-[-0.03em] text-white">
+                  {coach.name}
+                </h3>
+                <p class="mt-4 max-w-md font-body text-[1rem] leading-relaxed text-white/65 md:text-[1.0625rem] md:leading-[1.7]">
+                  {coach.intro}
+                </p>
+                {coach.introStatus === 'pending-approval' && (
+                  <p class="mt-2 font-body text-[0.75rem] tracking-[0.04em] text-white/35 uppercase">
+                    Biography pending approval
+                  </p>
+                )}
+                <span class="mt-6 inline-flex items-center gap-3 font-body text-[0.8125rem] font-semibold tracking-[0.05em] text-ice uppercase transition-colors duration-[var(--duration-hover)] ease-[var(--ease-out)] group-hover:text-white group-focus-visible:text-white">
+                  View profile
+                  <span class="btn-arrow" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                      <path
+                        d="M3 8h10M9 4l4 4-4 4"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="square"
+                        stroke-linejoin="miter"
+                      ></path>
+                    </svg>
+                  </span>
+                </span>
+              </div>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </Container>
+</section>

@@ -1,0 +1,18 @@
+---
+import Button from '../ui/Button.astro';
+import Container from '../ui/Container.astro';
+import ExperienceShowcase from './ExperienceShowcase';
+import { experienceFeatures } from '../../data/experience';
+---
+
+<section class="bg-white text-obsidian" aria-labelledby="experience-heading">
+  <Container class="pt-[clamp(3.25rem,7.5vw,7.25rem)] pb-[var(--section-y)]">
+    <ExperienceShowcase client:visible features={experienceFeatures} />
+
+    <div class="mt-10 md:mt-12">
+      <Button href="/online-coaching" variant="outline" arrow>
+        Explore online coaching
+      </Button>
+    </div>
+  </Container>
+</section>

@@ -1,0 +1,386 @@
+---
+/**
+ * Preserved transformation-wall hero (pre density / left-extend refine).
+ * Active hero: Hero.astro.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import RotatingWord from './RotatingWord';
+import Button from '../ui/Button.astro';
+import { site } from '../../data/site';
+import heroPortrait from '../../assets/home/hero/kyle-dumbbells-cutout.png';
+
+import helenBefore from '../../assets/home/transformations/pairs/helen-before.jpg';
+import helenAfter from '../../assets/home/transformations/pairs/helen-after.jpg';
+import jacobBefore from '../../assets/home/transformations/pairs/jacob-before.jpg';
+import jacobAfter from '../../assets/home/transformations/pairs/jacob-after.jpg';
+import mollyBefore from '../../assets/home/transformations/pairs/molly-before.jpg';
+import mollyAfter from '../../assets/home/transformations/pairs/molly-after.jpg';
+import davideBefore from '../../assets/home/transformations/pairs/davide-before.jpg';
+import davideAfter from '../../assets/home/transformations/pairs/davide-after.jpg';
+import nickBefore from '../../assets/home/transformations/pairs/nick-before.jpg';
+import nickAfter from '../../assets/home/transformations/pairs/nick-after.jpg';
+import leeBefore from '../../assets/home/transformations/pairs/lee-before.jpg';
+import leeAfter from '../../assets/home/transformations/pairs/lee-after.jpg';
+import aliBefore from '../../assets/home/transformations/pairs/ali-before.jpg';
+import aliAfter from '../../assets/home/transformations/pairs/ali-after.jpg';
+import andrewBefore from '../../assets/home/transformations/pairs/andrew-before.jpg';
+import andrewAfter from '../../assets/home/transformations/pairs/andrew-after.jpg';
+import evieBefore from '../../assets/home/transformations/pairs/evie-before.jpg';
+import evieAfter from '../../assets/home/transformations/pairs/evie-after.jpg';
+
+/**
+ * Tight results wall — clean cropped panels only (no composite branding).
+ * Kyle pairs omitted so the foreground portrait stays unique.
+ * After shots weighted slightly heavier for a results-led read.
+ */
+const wallTiles: ImageMetadata[] = [
+  helenAfter,
+  jacobBefore,
+  mollyAfter,
+  davideBefore,
+  nickAfter,
+  leeBefore,
+  aliAfter,
+  andrewBefore,
+  helenBefore,
+  jacobAfter,
+  mollyBefore,
+  davideAfter,
+  nickBefore,
+  leeAfter,
+  aliBefore,
+  andrewAfter,
+  evieAfter,
+  helenAfter,
+  jacobAfter,
+  mollyAfter,
+  davideAfter,
+  nickAfter,
+  leeAfter,
+  aliAfter,
+];
+---
+
+<section
+  class="hero-portrait relative isolate min-h-svh overflow-x-clip bg-obsidian text-white"
+  aria-label="Hero"
+  data-hero-surface="dark"
+>
+  <div class="hero-portrait-shell relative z-10 mx-auto grid min-h-svh w-full grid-cols-1 lg:grid-cols-12 lg:items-stretch">
+    <div
+      class="hero-portrait-copy relative z-20 flex min-w-0 flex-col justify-center px-[var(--gutter)] pb-8 pt-[calc(var(--header-height)+1.25rem)] sm:pb-10 md:pt-[calc(var(--header-height)+2rem)] lg:col-span-7 lg:pb-20 lg:pr-8 lg:pt-[calc(var(--header-height)+1.5rem)] xl:pr-10"
+    >
+      <div class="hero-portrait-copy-inner w-full min-w-0">
+        <p
+          class="mb-3 font-body text-[0.6875rem] font-medium tracking-[0.16em] text-white/70 uppercase md:mb-5 md:text-[0.75rem] md:tracking-[0.2em]"
+        >
+          Premium online physique coaching
+        </p>
+
+        <h1 class="font-display-hero hero-portrait-headline min-w-0 leading-[0.92] text-white md:leading-[0.88]">
+          <span class="hero-portrait-static block">OVERRIDE YOUR</span>
+          <span class="hero-portrait-rotate mt-1 block md:mt-2">
+            <RotatingWord client:load />
+          </span>
+        </h1>
+
+        <p
+          class="mt-3 max-w-md font-body text-[1.0625rem] leading-relaxed text-glacier/90 md:mt-4 md:text-[1.125rem] md:leading-[1.7]"
+        >
+          {site.description}
+        </p>
+
+        <div class="hero-portrait-actions mt-8 flex w-full min-w-0 flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:items-stretch sm:gap-3 md:mt-10">
+          <Button href="/apply" variant="primary" arrow class="hero-portrait-btn">
+            Start your transformation
+          </Button>
+          <Button href="/results" variant="secondary" arrow class="hero-portrait-btn">
+            View client results
+          </Button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="hero-portrait-stage relative z-10 min-h-[min(88vw,30rem)] min-w-0 overflow-hidden sm:min-h-[34rem] lg:col-span-5 lg:min-h-svh"
+    >
+      <!-- Results-led transformation wall — decorative background only -->
+      <div class="hero-wall pointer-events-none absolute inset-0 z-0 select-none" aria-hidden="true">
+        <div class="hero-wall-grid">
+          {
+            wallTiles.map((src, i) => (
+              <Image
+                src={src}
+                alt=""
+                class="hero-wall-tile"
+                widths={[140, 220, 320]}
+                sizes="(max-width: 1023px) 22vw, 11vw"
+                loading={i < 12 ? 'eager' : 'lazy'}
+                quality={55}
+                format="webp"
+              />
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Soft Obsidian dissolves — no hard panel edges -->
+      <div class="hero-wall-fade pointer-events-none absolute inset-0 z-[1]" aria-hidden="true"></div>
+
+      <!-- Subtle depth behind the figure for separation (no teal / neon) -->
+      <div class="hero-portrait-depth pointer-events-none absolute inset-0 z-[1]" aria-hidden="true"></div>
+
+      <Image
+        src={heroPortrait}
+        alt="ØVERR1DE coach Kyle Fuller holding dumbbells"
+        class="hero-portrait-photo absolute inset-x-0 bottom-0 z-[2] w-full select-none object-contain"
+        widths={[480, 682, 1364]}
+        sizes="(max-width: 1023px) min(92vw, 28rem), min(42vw, 34rem)"
+        loading="eager"
+        fetchpriority="high"
+        quality={95}
+        format="webp"
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-portrait {
+    background-color: #08090b;
+  }
+
+  .hero-portrait-copy {
+    background-color: #08090b;
+  }
+
+  .hero-portrait-stage {
+    background-color: #08090b;
+  }
+
+  /*
+    Transformation wall: dense, darkened, desaturated.
+    Visual prominence tuned near ~18–22% so results read as atmosphere, not collage.
+  */
+  .hero-wall {
+    overflow: hidden;
+  }
+
+  .hero-wall-grid {
+    position: absolute;
+    inset: -6% -8% -8% -4%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 0;
+    height: 112%;
+    opacity: 0.24;
+    filter: grayscale(1) brightness(0.68) contrast(1.1);
+    transform: scale(1.04);
+    transform-origin: 70% 50%;
+  }
+
+  .hero-wall-tile {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .hero-wall-fade {
+    background:
+      linear-gradient(
+        90deg,
+        #08090b 0%,
+        rgba(8, 9, 11, 0.94) 10%,
+        rgba(8, 9, 11, 0.55) 28%,
+        rgba(8, 9, 11, 0.18) 48%,
+        transparent 68%
+      ),
+      linear-gradient(180deg, #08090b 0%, rgba(8, 9, 11, 0.55) 8%, transparent 22%),
+      linear-gradient(0deg, #08090b 0%, rgba(8, 9, 11, 0.7) 10%, transparent 28%);
+  }
+
+  .hero-portrait-depth {
+    background: radial-gradient(
+      58% 64% at 58% 46%,
+      rgba(8, 9, 11, 0.42) 0%,
+      rgba(8, 9, 11, 0.16) 40%,
+      transparent 74%
+    );
+  }
+
+  .hero-portrait-photo {
+    top: calc(var(--header-height) + 1.15rem);
+    height: calc(100% - var(--header-height) - 1.15rem);
+    object-position: 58% bottom;
+    filter: none;
+    -webkit-mask-image: linear-gradient(
+      180deg,
+      #000 0%,
+      #000 72%,
+      rgba(0, 0, 0, 0.72) 88%,
+      rgba(0, 0, 0, 0.28) 96%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      180deg,
+      #000 0%,
+      #000 72%,
+      rgba(0, 0, 0, 0.72) 88%,
+      rgba(0, 0, 0, 0.28) 96%,
+      transparent 100%
+    );
+  }
+
+  .hero-portrait-headline {
+    font-size: clamp(2.55rem, 8.6vw, 4.05rem);
+    font-stretch: 118%;
+    font-variation-settings: "wght" 900, "wdth" 118;
+  }
+
+  .hero-portrait-rotate {
+    min-height: 1.15em;
+  }
+
+  :global(.hero-portrait-btn) {
+    width: 100%;
+    min-height: 3.25rem;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 640px) {
+    :global(.hero-portrait-btn) {
+      width: auto;
+      flex: 0 0 auto;
+      min-height: 3.5rem;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .hero-portrait-headline {
+      font-size: clamp(3.35rem, 5.4vw + 0.5rem, 5.15rem);
+      font-stretch: 122%;
+      font-variation-settings: "wght" 900, "wdth" 122;
+    }
+
+    .hero-wall-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      opacity: 0.25;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hero-portrait-copy {
+      padding-left: max(var(--gutter), calc((100vw - var(--container-max)) / 2 + var(--gutter)));
+    }
+
+    .hero-portrait-copy-inner {
+      max-width: none;
+      width: 100%;
+    }
+
+    .hero-portrait-headline {
+      font-size: clamp(3.15rem, 2.95vw + 0.45rem, 4.75rem);
+      font-stretch: 118%;
+      font-variation-settings: "wght" 900, "wdth" 118;
+    }
+
+    .hero-portrait-static,
+    .hero-portrait-rotate {
+      white-space: nowrap;
+    }
+
+    .hero-portrait-photo {
+      object-position: 62% bottom;
+      max-width: min(100%, 36rem);
+      margin-left: auto;
+      margin-right: max(0.5rem, calc((100vw - var(--container-max)) / 2 * 0.15));
+    }
+
+    .hero-wall-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      inset: -4% -10% -6% -18%;
+      opacity: 0.24;
+      transform-origin: 78% 45%;
+    }
+
+    .hero-wall-fade {
+      background:
+        linear-gradient(
+          90deg,
+          #08090b 0%,
+          rgba(8, 9, 11, 0.96) 6%,
+          rgba(8, 9, 11, 0.62) 22%,
+          rgba(8, 9, 11, 0.22) 42%,
+          transparent 62%
+        ),
+        linear-gradient(180deg, #08090b 0%, rgba(8, 9, 11, 0.5) 7%, transparent 18%),
+        linear-gradient(0deg, #08090b 0%, rgba(8, 9, 11, 0.72) 9%, transparent 26%);
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .hero-portrait-headline {
+      font-size: clamp(3.7rem, 3.55vw, 5.35rem);
+      font-stretch: 118%;
+      font-variation-settings: "wght" 900, "wdth" 118;
+    }
+
+    .hero-portrait-actions {
+      flex-wrap: nowrap;
+    }
+
+    .hero-portrait-photo {
+      object-position: 60% bottom;
+      max-width: min(100%, 40rem);
+    }
+
+    .hero-wall-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      opacity: 0.23;
+    }
+  }
+
+  @media (min-width: 1536px) {
+    .hero-portrait-headline {
+      font-size: clamp(4.15rem, 3.35vw, 5.75rem);
+      font-stretch: 120%;
+      font-variation-settings: "wght" 900, "wdth" 120;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .hero-portrait-stage {
+      min-height: min(118vw, 42rem);
+    }
+
+    .hero-portrait-photo {
+      top: 2.75rem;
+      height: calc(100% - 2.75rem);
+      object-position: center bottom;
+      max-width: min(92vw, 28rem);
+      margin-inline: auto;
+      left: 0;
+      right: 0;
+    }
+
+    .hero-wall-fade {
+      background:
+        linear-gradient(
+          180deg,
+          #08090b 0%,
+          rgba(8, 9, 11, 0.85) 8%,
+          rgba(8, 9, 11, 0.25) 28%,
+          transparent 48%
+        ),
+        linear-gradient(90deg, #08090b 0%, rgba(8, 9, 11, 0.35) 18%, transparent 42%),
+        linear-gradient(270deg, #08090b 0%, rgba(8, 9, 11, 0.25) 14%, transparent 36%),
+        linear-gradient(0deg, #08090b 0%, rgba(8, 9, 11, 0.75) 12%, transparent 32%);
+    }
+  }
+</style>

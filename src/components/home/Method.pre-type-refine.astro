@@ -1,0 +1,345 @@
+---
+import Container from '../ui/Container.astro';
+import { methodPhases } from '../../data/method';
+import { site } from '../../data/site';
+---
+
+<section
+  class="method-section bg-obsidian text-white"
+  aria-labelledby="method-heading"
+  data-method-section
+>
+  <Container class="py-[clamp(3.5rem,7.5vw,7rem)]">
+    <div class="method-intro max-w-2xl">
+      <p
+        class="mb-4 font-body text-[0.6875rem] font-medium tracking-[0.18em] text-white/50 uppercase md:mb-5 md:text-[0.75rem] md:tracking-[0.2em]"
+      >
+        The {site.name} Method
+      </p>
+
+      <h2
+        id="method-heading"
+        class="method-heading font-display leading-[0.92] tracking-[-0.035em] text-white"
+      >
+        BEYOND WEIGHT LOSS.
+      </h2>
+
+      <p
+        class="mt-5 max-w-xl font-body text-[1.0625rem] leading-relaxed text-white/68 md:mt-6 md:text-[1.125rem] md:leading-[1.65]"
+      >
+        A progressive approach to physique development, tailored to your starting point, goals and
+        individual potential.
+      </p>
+    </div>
+
+    <div class="method-system mt-12 md:mt-14 lg:mt-16" data-method-system data-progress="0">
+      <div class="method-rail" aria-hidden="true">
+        <div class="method-rail-base"></div>
+        <div class="method-rail-fill" data-method-fill></div>
+      </div>
+
+      <ol class="method-phases">
+        {
+          methodPhases.map((phase, index) => (
+            <li class="method-phase" data-method-phase={index}>
+              <span
+                class="method-marker"
+                data-method-marker={index}
+                aria-hidden="true"
+              >
+                {phase.number}
+              </span>
+
+              <div class="method-phase-body">
+                <h3 class="font-display text-[clamp(2.15rem,4vw,3.35rem)] leading-none tracking-[-0.04em] text-white">
+                  {phase.title}
+                </h3>
+
+                <p class="mt-3.5 font-body text-[1.0625rem] leading-snug tracking-[-0.01em] text-white/90 md:mt-4 md:text-[1.125rem]">
+                  {phase.tagline}
+                </p>
+
+                <p class="mt-2.5 max-w-[18rem] font-body text-[0.9875rem] leading-relaxed text-white/60 md:mt-3 md:text-[1.0625rem] md:leading-[1.65]">
+                  {phase.description}
+                </p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </Container>
+</section>
+
+<style>
+  .method-heading {
+    font-size: clamp(2.15rem, 5vw, 3.75rem);
+  }
+
+  @media (min-width: 1024px) {
+    .method-heading {
+      white-space: nowrap;
+      font-size: clamp(2.75rem, 4.4vw, 3.85rem);
+    }
+  }
+
+  .method-system {
+    --method-gap: clamp(2rem, 3.5vw, 3.25rem);
+    --method-marker: 2.75rem; /* 44px */
+    --method-rule: color-mix(in srgb, var(--color-silver) 28%, transparent);
+    position: relative;
+  }
+
+  .method-rail {
+    pointer-events: none;
+    position: absolute;
+    z-index: 0;
+  }
+
+  .method-rail-base,
+  .method-rail-fill {
+    position: absolute;
+    inset: 0;
+  }
+
+  .method-rail-base {
+    background: var(--method-rule);
+  }
+
+  .method-rail-fill {
+    background: var(--color-ice);
+    transform-origin: left center;
+    transform: scaleX(0);
+  }
+
+  .method-phases {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .method-phase {
+    display: grid;
+    grid-template-columns: var(--method-marker) minmax(0, 1fr);
+    column-gap: 1.1rem;
+    align-items: start;
+    padding-bottom: 2.35rem;
+  }
+
+  .method-phase:last-child {
+    padding-bottom: 0;
+  }
+
+  .method-marker {
+    box-sizing: border-box;
+    display: inline-flex;
+    width: var(--method-marker);
+    height: var(--method-marker);
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid color-mix(in srgb, var(--color-silver) 42%, transparent);
+    border-radius: 9999px;
+    background: var(--color-obsidian);
+    font-family: var(--font-body);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    font-variant-numeric: tabular-nums;
+    color: color-mix(in srgb, var(--color-silver) 75%, transparent);
+    transition:
+      border-color 320ms var(--ease-out),
+      color 320ms var(--ease-out);
+  }
+
+  .method-phase-body {
+    padding-top: 0.55rem;
+  }
+
+  /* Mobile: vertical rail through marker centres */
+  .method-rail {
+    top: calc(var(--method-marker) / 2);
+    bottom: calc(var(--method-marker) / 2);
+    left: calc(var(--method-marker) / 2);
+    width: 1px;
+  }
+
+  .method-rail-fill {
+    transform-origin: top center;
+    transform: scaleY(0);
+  }
+
+  .method-system[data-progress='grow-2'] .method-rail-fill,
+  .method-system[data-progress='2'] .method-rail-fill {
+    transform: scaleY(0.5);
+  }
+
+  .method-system[data-progress='grow-3'] .method-rail-fill,
+  .method-system[data-progress='3'] .method-rail-fill,
+  .method-system[data-progress='complete'] .method-rail-fill {
+    transform: scaleY(1);
+  }
+
+  .method-system[data-progress='1'] [data-method-marker='0'],
+  .method-system[data-progress='grow-2'] [data-method-marker='0'],
+  .method-system[data-progress='2'] [data-method-marker='0'],
+  .method-system[data-progress='grow-3'] [data-method-marker='0'],
+  .method-system[data-progress='3'] [data-method-marker='0'],
+  .method-system[data-progress='complete'] [data-method-marker='0'],
+  .method-system[data-progress='2'] [data-method-marker='1'],
+  .method-system[data-progress='grow-3'] [data-method-marker='1'],
+  .method-system[data-progress='3'] [data-method-marker='1'],
+  .method-system[data-progress='complete'] [data-method-marker='1'],
+  .method-system[data-progress='3'] [data-method-marker='2'],
+  .method-system[data-progress='complete'] [data-method-marker='2'] {
+    border-color: var(--color-ice);
+    color: var(--color-ice);
+  }
+
+  .method-rail-fill {
+    transition: transform 750ms var(--ease-out);
+  }
+
+  @media (min-width: 1024px) {
+    .method-system {
+      --method-marker: 2.875rem; /* 46px */
+    }
+
+    .method-phases {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: var(--method-gap);
+    }
+
+    .method-phase {
+      display: block;
+      padding-bottom: 0;
+    }
+
+    .method-marker {
+      margin-bottom: 1.5rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+    }
+
+    .method-phase-body {
+      padding-top: 0;
+    }
+
+    /* Horizontal rail: centres of left-aligned markers */
+    .method-rail {
+      top: calc(var(--method-marker) / 2);
+      bottom: auto;
+      left: calc(var(--method-marker) / 2);
+      right: calc((100% - 2 * var(--method-gap)) / 3 - var(--method-marker) / 2);
+      width: auto;
+      height: 1px;
+    }
+
+    .method-rail-fill {
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 700ms var(--ease-out);
+    }
+
+    .method-system[data-progress='1'] .method-rail-fill {
+      transform: scaleX(0);
+    }
+
+    .method-system[data-progress='grow-2'] .method-rail-fill,
+    .method-system[data-progress='2'] .method-rail-fill {
+      transform: scaleX(0.5);
+    }
+
+    .method-system[data-progress='grow-3'] .method-rail-fill,
+    .method-system[data-progress='3'] .method-rail-fill,
+    .method-system[data-progress='complete'] .method-rail-fill {
+      transform: scaleX(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .method-rail-fill,
+    .method-marker {
+      transition: none !important;
+    }
+
+    .method-system[data-progress='complete'] .method-rail-fill {
+      transform: scaleY(1);
+    }
+
+    @media (min-width: 1024px) {
+      .method-system[data-progress='complete'] .method-rail-fill {
+        transform: scaleX(1);
+      }
+    }
+  }
+</style>
+
+<script>
+  function initMethodProgression() {
+    const section = document.querySelector<HTMLElement>('[data-method-section]');
+    const system = section?.querySelector<HTMLElement>('[data-method-system]');
+    if (!section || !system) return;
+    if (system.dataset.bound === 'true') return;
+    system.dataset.bound = 'true';
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const complete = () => {
+      system.dataset.progress = 'complete';
+    };
+
+    if (reduceMotion) {
+      complete();
+      return;
+    }
+
+    let timers: number[] = [];
+
+    const run = () => {
+      timers.forEach((id) => window.clearTimeout(id));
+      timers = [];
+
+      // ~2.4s total: illuminate 01 → draw to 02 → illuminate 02 → draw to 03 → illuminate 03
+      system.dataset.progress = '1';
+
+      timers.push(window.setTimeout(() => {
+        system.dataset.progress = 'grow-2';
+      }, 220));
+
+      timers.push(window.setTimeout(() => {
+        system.dataset.progress = '2';
+      }, 980));
+
+      timers.push(window.setTimeout(() => {
+        system.dataset.progress = 'grow-3';
+      }, 1180));
+
+      timers.push(window.setTimeout(() => {
+        system.dataset.progress = '3';
+      }, 1960));
+
+      timers.push(window.setTimeout(() => {
+        complete();
+      }, 2200));
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        run();
+        observer.disconnect();
+      },
+      { threshold: 0.32 },
+    );
+
+    observer.observe(section);
+  }
+
+  initMethodProgression();
+  document.addEventListener('astro:page-load', initMethodProgression);
+</script>

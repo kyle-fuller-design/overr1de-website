@@ -1,0 +1,19 @@
+---
+import Container from '../ui/Container.astro';
+import PhilosophyResults from './PhilosophyResults';
+import { transformationPairs } from '../../data/transformations';
+---
+
+<section class="relative overflow-hidden bg-obsidian text-white" aria-labelledby="philosophy-heading">
+  <Container class="relative z-[1] py-[clamp(3.5rem,7.5vw,6.5rem)]">
+    {/*
+      Signature philosophy + interactive before/after stack (Obsidian campaign treatment).
+      Compare / restore light ivory version:
+      - Philosophy.light.astro + PhilosophyResults.light.tsx
+      Other revert options:
+      - PhilosophyResults.composite-stack.tsx (previous branded-composite stack)
+      - Transformations.astro + TransformationCarousel (standalone carousel)
+    */}
+    <PhilosophyResults client:load slides={transformationPairs} />
+  </Container>
+</section>

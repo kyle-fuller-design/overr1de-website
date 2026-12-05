@@ -1,0 +1,3 @@
+# Pre-launch: block indexing until explicit approval.
+User-agent: *
+Disallow: /

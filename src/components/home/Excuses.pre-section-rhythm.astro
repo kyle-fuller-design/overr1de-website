@@ -1,0 +1,23 @@
+---
+import Container from '../ui/Container.astro';
+import ExcusesShowcase from './ExcusesShowcase';
+import { excuseItems } from '../../data/excuses';
+---
+
+<section
+  class="excuses-section bg-obsidian text-white lg:bg-ivory lg:text-obsidian"
+  aria-labelledby="excuses-heading"
+>
+  <Container class="pt-[clamp(2.75rem,6vw,4.5rem)] pb-[clamp(3rem,8vw,5.5rem)] lg:pt-[clamp(3.25rem,7.5vw,7.25rem)] lg:pb-[var(--section-y)]">
+    {/*
+      Visual-led excuses section.
+      Mobile/tablet: immersive Obsidian carousel
+      Desktop (lg+): Ivory two-column selector + canvas
+      Compare / restore:
+      - Excuses.brochure.astro + ExcusesShowcase.brochure.tsx
+        + ExcuseVisuals.brochure.tsx + data/excuses.brochure.ts
+      - Experience.coaching-features.* (pre-excuses coaching features)
+    */}
+    <ExcusesShowcase client:load items={excuseItems} />
+  </Container>
+</section>

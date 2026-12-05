@@ -1,0 +1,103 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../../assets/brand/overr1de-logo-long.png';
+import { contact, footerNav, legalLinks } from '../../data/footer';
+import { site } from '../../data/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="bg-obsidian text-white">
+  <div class="mx-auto max-w-[var(--container-max)] px-[var(--gutter)] pt-16 pb-10 md:pt-20 md:pb-12">
+    <div class="grid gap-12 md:grid-cols-12 md:gap-10 lg:gap-14">
+      <div class="md:col-span-5 lg:col-span-5">
+        <a href="/" class="inline-flex" aria-label={`${site.name} home`}>
+          <Image
+            src={logo}
+            alt={site.name}
+            class="h-5 w-auto md:h-[1.375rem]"
+            widths={[320, 640, 960]}
+            sizes="180px"
+            loading="lazy"
+          />
+        </a>
+        <p
+          class="mt-6 max-w-xs border-l-2 border-ice pl-4 font-display text-[0.75rem] tracking-[0.2em] text-white md:mt-8 md:text-[0.8125rem] md:tracking-[0.22em]"
+        >
+          {site.tagline}
+        </p>
+        <p class="mt-6 max-w-sm font-body text-[0.9375rem] leading-relaxed text-white/55">
+          {site.description}
+        </p>
+      </div>
+
+      <div class="md:col-span-3 lg:col-span-3">
+        <p class="font-body text-[0.6875rem] tracking-[0.16em] text-white/40 uppercase">Explore</p>
+        <ul class="mt-5 space-y-3">
+          {
+            footerNav.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class="font-body text-[0.9375rem] text-white/75 transition-colors hover:text-ice"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="md:col-span-4 lg:col-span-4">
+        <p class="font-body text-[0.6875rem] tracking-[0.16em] text-white/40 uppercase">Contact</p>
+        <p class="mt-5 font-body text-[0.9375rem] text-white/55">{contact.label}</p>
+        <a
+          href={contact.applyHref}
+          class="mt-4 inline-flex items-center gap-3 font-body text-[0.8125rem] font-semibold tracking-[0.05em] text-ice uppercase transition-colors duration-[var(--duration-hover)] ease-[var(--ease-out)] hover:text-white"
+        >
+          {contact.applyLabel}
+          <span class="btn-arrow" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path
+                d="M3 8h10M9 4l4 4-4 4"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="square"
+                stroke-linejoin="miter"></path>
+            </svg>
+          </span>
+        </a>
+
+        <p class="mt-10 font-body text-[0.6875rem] tracking-[0.16em] text-white/40 uppercase">
+          Legal
+        </p>
+        <ul class="mt-5 space-y-3">
+          {
+            legalLinks.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class="font-body text-[0.9375rem] text-white/75 transition-colors hover:text-ice"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div
+      class="mt-14 flex flex-col gap-3 border-t border-white/10 pt-8 md:mt-16 md:flex-row md:items-center md:justify-between"
+    >
+      <p class="font-body text-[0.8125rem] text-white/40">
+        © {year}{' '}{site.name}. All rights reserved.
+      </p>
+      <p class="font-body text-[0.75rem] tracking-[0.08em] text-white/30 uppercase">
+        Premium online physique coaching
+      </p>
+    </div>
+  </div>
+</footer>

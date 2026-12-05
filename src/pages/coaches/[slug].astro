@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import Container from '../../components/ui/Container.astro';
+import { coaches } from '../../data/coaches';
+import { site } from '../../data/site';
+
+export function getStaticPaths() {
+  return coaches.map((coach) => ({
+    params: { slug: coach.slug },
+    props: { coach },
+  }));
+}
+
+const { coach } = Astro.props;
+---
+
+<BaseLayout title={`${coach.name} — ${site.name}`}>
+  <section class="min-h-[70svh] bg-obsidian pt-[calc(var(--header-height)+4rem)] pb-24 text-white">
+    <Container>
+      <p class="mb-4 font-body text-[0.7rem] tracking-[0.2em] text-silver uppercase">{coach.role}</p>
+      <h1 class="font-display text-[clamp(2.5rem,6vw,4.5rem)] leading-[0.92] tracking-[-0.035em]">
+        {coach.name}
+      </h1>
+      <p class="mt-6 max-w-xl font-body text-[1.0625rem] leading-relaxed text-silver">
+        {coach.intro}
+      </p>
+      <p class="mt-8 max-w-xl font-body text-sm text-white/40">
+        Full profile, photography and verified credentials will be added once approved. No
+        qualifications or achievements are published here until cleared.
+      </p>
+      <a
+        href="/coaches"
+        class="mt-10 inline-flex items-center gap-3 font-body text-[0.8125rem] font-semibold tracking-[0.05em] text-ice uppercase transition-colors hover:text-white"
+      >
+        Back to the team
+      </a>
+    </Container>
+  </section>
+</BaseLayout>

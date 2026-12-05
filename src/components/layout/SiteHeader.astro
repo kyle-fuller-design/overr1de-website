@@ -1,0 +1,345 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../../assets/brand/overr1de-logo-long.png';
+import { primaryNav, applyCta } from '../../data/nav';
+import { site } from '../../data/site';
+---
+
+<header
+  class="fixed inset-x-0 top-0 z-[70] transition-[background-color,backdrop-filter] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+  data-site-header
+>
+  {/* Soft top scrim for dark hero only — hidden over light sections */}
+  <div
+    class="pointer-events-none absolute inset-x-0 top-0 h-[calc(var(--header-height)+3.5rem)] bg-gradient-to-b from-obsidian/70 via-obsidian/25 to-transparent transition-opacity duration-300"
+    aria-hidden="true"
+    data-header-scrim
+  ></div>
+  <div
+    class="relative mx-auto flex h-[var(--header-height)] max-w-[var(--container-max)] items-center justify-between gap-8 px-[var(--gutter)]"
+  >
+    <a
+      href="/"
+      class="relative z-[70] flex shrink-0 items-center"
+      aria-label={`${site.name} home`}
+      data-logo-link
+    >
+      <Image
+        src={logo}
+        alt={site.name}
+        class="h-[1.125rem] w-auto transition-[filter] duration-300 sm:h-5 md:h-[1.375rem]"
+        widths={[320, 640, 960]}
+        sizes="(max-width: 768px) 140px, 180px"
+        loading="eager"
+        data-header-logo
+      />
+    </a>
+
+    <nav class="hidden items-center gap-9 lg:gap-11 md:flex" aria-label="Primary" data-desktop-nav>
+      {
+        primaryNav.map((item) => (
+          <a
+            href={item.href}
+            class="nav-link font-body text-[0.8125rem] font-medium tracking-[0.06em] text-white/80 uppercase hover:text-white"
+            data-nav-link
+          >
+            {item.label}
+          </a>
+        ))
+      }
+      <a
+        href={applyCta.href}
+        class="btn-ice-fill inline-flex items-center rounded-sm bg-ice px-5 py-2.5 font-body text-[0.75rem] font-semibold tracking-[0.05em] text-obsidian uppercase"
+      >
+        <span class="btn-ice-fill__label">{applyCta.label}</span>
+      </a>
+    </nav>
+
+    <button
+      type="button"
+      class="relative z-[70] inline-flex h-11 w-11 items-center justify-center text-white transition-colors duration-300 md:hidden"
+      aria-expanded="false"
+      aria-controls="mobile-nav"
+      aria-label="Open menu"
+      data-menu-toggle
+    >
+      <span class="flex w-[1.35rem] flex-col gap-[6px]" aria-hidden="true">
+        <span class="block h-px w-full origin-center bg-current transition duration-300" data-menu-bar="top"></span>
+        <span class="block h-px w-full origin-center bg-current transition duration-300" data-menu-bar="mid"></span>
+        <span class="block h-px w-full origin-center bg-current transition duration-300" data-menu-bar="bot"></span>
+      </span>
+    </button>
+  </div>
+</header>
+
+{/* Full-screen mobile menu — sibling of header so it can cover the page cleanly */}
+<div
+  id="mobile-nav"
+  class="fixed inset-0 z-[60] hidden md:hidden"
+  data-mobile-nav
+  hidden
+  role="dialog"
+  aria-modal="true"
+  aria-label="Navigation menu"
+>
+  <div class="absolute inset-0 bg-obsidian" aria-hidden="true"></div>
+
+  <div class="relative flex h-full flex-col px-[var(--gutter)] pt-[calc(var(--header-height)+0.75rem)] pb-10">
+    <nav class="mt-4 flex flex-1 flex-col justify-center divide-y divide-white/10" aria-label="Mobile primary">
+      {
+        primaryNav.map((item) => (
+          <a
+            href={item.href}
+            class="py-5 font-display text-[2rem] leading-none tracking-[-0.02em] text-white transition-colors hover:text-ice first:pt-0"
+            data-mobile-link
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="mt-auto border-t border-white/10 pt-8">
+      <a
+        href={applyCta.href}
+        class="btn-ice-fill inline-flex w-full items-center justify-center gap-3 rounded-sm bg-ice px-6 py-4 font-body text-sm font-semibold tracking-[0.05em] text-obsidian uppercase"
+        data-mobile-link
+      >
+        <span class="btn-ice-fill__label inline-flex items-center gap-3">
+          {applyCta.label}
+          <span class="btn-arrow" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path
+                d="M3 8h10M9 4l4 4-4 4"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="square"
+                stroke-linejoin="miter"
+              ></path>
+            </svg>
+          </span>
+        </span>
+      </a>
+      <p class="mt-6 text-center font-display text-[0.7rem] tracking-[0.22em] text-white/50">
+        {site.tagline}
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  function initNav() {
+    const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+    const panel = document.querySelector<HTMLElement>('[data-mobile-nav]');
+    if (!toggle || !panel) return;
+
+    const focusableSelector =
+      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    let lastFocused: HTMLElement | null = null;
+
+    const bars = {
+      top: toggle.querySelector('[data-menu-bar="top"]'),
+      mid: toggle.querySelector('[data-menu-bar="mid"]'),
+      bot: toggle.querySelector('[data-menu-bar="bot"]'),
+    };
+
+    const header = document.querySelector<HTMLElement>('[data-site-header]');
+    const scrim = header?.querySelector<HTMLElement>('[data-header-scrim]');
+    const logoImg = header?.querySelector<HTMLElement>('[data-header-logo]');
+    const navLinks = header?.querySelectorAll<HTMLElement>('[data-nav-link]');
+
+    const setSurface = (
+      opts: { ink: 'light' | 'dark'; frosted: boolean; scrim: boolean; solidDark?: boolean },
+      menuOpen = false,
+    ) => {
+      if (!header) return;
+      if (menuOpen) {
+        header.classList.add('bg-obsidian');
+        header.classList.remove('bg-white/90', 'backdrop-blur-xl');
+        if (scrim) scrim.style.opacity = '0';
+        if (logoImg) logoImg.style.filter = '';
+        toggle.classList.remove('text-obsidian');
+        toggle.classList.add('text-white');
+        navLinks?.forEach((link) => {
+          link.classList.remove('text-obsidian/70', 'hover:text-obsidian');
+          link.classList.add('text-white/80', 'hover:text-white');
+        });
+        return;
+      }
+
+      const lightInk = opts.ink === 'light';
+      const solidDark = Boolean(opts.solidDark);
+      header.classList.toggle('bg-obsidian', solidDark);
+      header.classList.toggle('bg-white/90', opts.frosted && !solidDark);
+      header.classList.toggle('backdrop-blur-xl', opts.frosted && !solidDark);
+      if (!solidDark && !opts.frosted) {
+        header.classList.remove('bg-obsidian', 'bg-white/90', 'backdrop-blur-xl');
+      }
+      if (scrim) scrim.style.opacity = opts.scrim ? '1' : '0';
+      // Black wordmark on light surfaces (white logo asset → ink via filter).
+      if (logoImg) logoImg.style.filter = lightInk ? 'brightness(0)' : '';
+      toggle.classList.toggle('text-obsidian', lightInk);
+      toggle.classList.toggle('text-white', !lightInk);
+      navLinks?.forEach((link) => {
+        link.classList.toggle('text-obsidian/70', lightInk);
+        link.classList.toggle('hover:text-obsidian', lightInk);
+        link.classList.toggle('text-white/80', !lightInk);
+        link.classList.toggle('hover:text-white', !lightInk);
+      });
+    };
+
+    const resolvePastHeroSurface = () => {
+      if (!header) return 'light' as const;
+      // Sample just below the sticky bar so we don't hit the header itself.
+      const band = header.getBoundingClientRect().bottom + 1;
+      const hosts = Array.from(
+        document.querySelectorAll<HTMLElement>('[data-nav-surface]'),
+      );
+      const host =
+        hosts.find((el) => {
+          const r = el.getBoundingClientRect();
+          return r.top <= band && r.bottom > band;
+        }) ?? null;
+      if (!host) return 'light' as const;
+      const isLg = window.matchMedia('(min-width: 1024px)').matches;
+      const surface =
+        isLg && host.dataset.navSurfaceLg
+          ? host.dataset.navSurfaceLg
+          : host.dataset.navSurface;
+      return surface === 'dark' ? ('dark' as const) : ('light' as const);
+    };
+
+    const syncSurface = (menuOpen = toggle.getAttribute('aria-expanded') === 'true') => {
+      const hero = document.querySelector<HTMLElement>('[aria-label="Hero"]');
+      if (!hero || !header) {
+        setSurface({ ink: 'dark', frosted: false, scrim: false }, menuOpen);
+        return;
+      }
+
+      const pastHero = hero.getBoundingClientRect().bottom <= header.offsetHeight + 12;
+      const surface = hero.dataset.heroSurface ?? 'dark';
+
+      if (pastHero) {
+        // Match sticky header ink/fill to the section currently under the bar
+        // (Ivory marquee / Method / FAQ vs Obsidian Philosophy / Excuses / Planner).
+        const under = resolvePastHeroSurface();
+        if (under === 'dark') {
+          setSurface({ ink: 'dark', frosted: false, scrim: false, solidDark: true }, menuOpen);
+        } else {
+          setSurface({ ink: 'light', frosted: true, scrim: false }, menuOpen);
+        }
+        return;
+      }
+
+      if (surface === 'light') {
+        // White editorial hero: black logo/nav while on hero.
+        setSurface({ ink: 'light', frosted: false, scrim: false }, menuOpen);
+        return;
+      }
+
+      if (surface === 'campaign') {
+        // Solid Obsidian nav over the campaign hero — no scrim “step” over the white field.
+        setSurface(
+          { ink: 'dark', frosted: false, scrim: false, solidDark: true },
+          menuOpen,
+        );
+        return;
+      }
+
+      // Dark cinematic + hybrid: white ink + scrim on hero.
+      setSurface({ ink: 'dark', frosted: false, scrim: true }, menuOpen);
+    };
+
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      panel.hidden = !open;
+      panel.classList.toggle('hidden', !open);
+      document.body.classList.toggle('is-nav-open', open);
+      syncSurface(open);
+
+      if (bars.top && bars.mid && bars.bot) {
+        bars.top.classList.toggle('translate-y-[7px]', open);
+        bars.top.classList.toggle('rotate-45', open);
+        bars.mid.classList.toggle('opacity-0', open);
+        bars.bot.classList.toggle('-translate-y-[7px]', open);
+        bars.bot.classList.toggle('-rotate-45', open);
+      }
+
+      const main = document.getElementById('main');
+      const footer = document.querySelector('footer');
+      if (open) {
+        lastFocused = document.activeElement as HTMLElement;
+        main?.setAttribute('aria-hidden', 'true');
+        footer?.setAttribute('aria-hidden', 'true');
+        const first = panel.querySelector<HTMLElement>(focusableSelector);
+        // Keep close control (toggle) reachable; focus first menu link
+        first?.focus();
+      } else {
+        main?.removeAttribute('aria-hidden');
+        footer?.removeAttribute('aria-hidden');
+        lastFocused?.focus();
+      }
+    };
+
+    const onToggle = () => {
+      setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    };
+
+    toggle.addEventListener('click', onToggle);
+
+    panel.querySelectorAll('[data-mobile-link]').forEach((link) => {
+      link.addEventListener('click', () => setOpen(false));
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (panel.hidden) return;
+
+      if (event.key === 'Escape') {
+        setOpen(false);
+        return;
+      }
+
+      if (event.key !== 'Tab') return;
+
+      const panelFocusable = [...panel.querySelectorAll<HTMLElement>(focusableSelector)].filter(
+        (el) => !el.hasAttribute('disabled'),
+      );
+      // Toggle remains above the overlay and is part of the trap
+      const focusable = [toggle, ...panelFocusable];
+      if (!focusable.length) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement as HTMLElement;
+
+      if (event.shiftKey && (active === first || active === toggle)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+
+    // Ensure closed on init / page navigation
+    setOpen(false);
+
+    // Throttle surface sync — unthrottled scroll + getBoundingClientRect work
+    // compounds with other homepage scroll listeners on iOS Safari.
+    let surfaceRaf = 0;
+    const onScrollOrResize = () => {
+      if (surfaceRaf) return;
+      surfaceRaf = window.requestAnimationFrame(() => {
+        surfaceRaf = 0;
+        syncSurface();
+      });
+    };
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+    syncSurface(false);
+  }
+
+  initNav();
+  document.addEventListener('astro:page-load', initNav);
+</script>

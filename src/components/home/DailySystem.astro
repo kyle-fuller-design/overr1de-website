@@ -1,0 +1,19 @@
+---
+/**
+ * ØVERR1DE “built daily” mentality — ascending accumulation visual.
+ * Isolated for comparison. Not mounted on the homepage yet.
+ * Preview: /preview/daily-system
+ */
+import Container from '../ui/Container.astro';
+import DailySystemVisual from './DailySystemVisual';
+---
+
+<section
+  class="bg-obsidian text-white"
+  aria-labelledby="daily-system-heading"
+  data-daily-system
+>
+  <Container class="py-[clamp(4.5rem,10vw,9rem)]">
+    <DailySystemVisual client:load />
+  </Container>
+</section>

@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import Container from '../components/ui/Container.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout title={`Client Results — ${site.name}`}>
+  <section class="min-h-[70svh] bg-obsidian pt-[calc(var(--header-height)+4rem)] pb-24">
+    <Container>
+      <p class="mb-4 font-display text-[0.7rem] tracking-[0.3em] text-silver">Results</p>
+      <h1 class="font-display text-display-md text-white">Client Results</h1>
+      <p class="mt-6 max-w-xl text-silver">
+        Page shell — approved transformation imagery will be added progressively.
+      </p>
+    </Container>
+  </section>
+</BaseLayout>

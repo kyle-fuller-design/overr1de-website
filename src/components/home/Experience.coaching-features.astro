@@ -1,0 +1,16 @@
+---
+import Container from '../ui/Container.astro';
+import ExperienceShowcase from './ExperienceShowcase';
+import { experienceFeatures } from '../../data/experience';
+---
+
+<section class="bg-white text-obsidian" aria-labelledby="experience-heading">
+  <Container class="pt-[clamp(3.25rem,7.5vw,7.25rem)] pb-[var(--section-y)]">
+    {/*
+      CTA lives inside ExperienceShowcase (under the accordion / mobile panel)
+      so it is not pushed below the tall device column.
+      Compare: Experience.pre-type-refine.astro
+    */}
+    <ExperienceShowcase client:visible features={experienceFeatures} />
+  </Container>
+</section>

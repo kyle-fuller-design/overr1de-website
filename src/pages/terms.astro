@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import Container from '../components/ui/Container.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout title={`Terms & Conditions — ${site.name}`}>
+  <section class="min-h-[70svh] bg-obsidian pt-[calc(var(--header-height)+4rem)] pb-24 text-white">
+    <Container narrow>
+      <p class="mb-4 font-body text-[0.7rem] tracking-[0.2em] text-silver uppercase">Legal</p>
+      <h1 class="font-display text-[clamp(2.25rem,5vw,3.75rem)] leading-[0.92] tracking-[-0.035em]">
+        Terms & Conditions
+      </h1>
+      <p class="mt-6 font-body text-[1.0625rem] leading-relaxed text-silver">
+        This page is a route shell. Terms for {site.name} coaching will be reviewed and published
+        before launch. No pricing, commitments or guarantees are stated here.
+      </p>
+    </Container>
+  </section>
+</BaseLayout>

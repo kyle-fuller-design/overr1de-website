@@ -1,0 +1,20 @@
+---
+/**
+ * PRESERVED light (ivory) Philosophy section for comparison.
+ * Active Obsidian campaign treatment: Philosophy.astro + PhilosophyResults.tsx
+ * This file is not mounted on the homepage.
+ */
+import Container from '../ui/Container.astro';
+import PhilosophyResults from './PhilosophyResults.light';
+import { transformationPairs } from '../../data/transformations';
+---
+
+<section class="bg-ivory text-obsidian" aria-labelledby="philosophy-heading">
+  <Container class="py-[clamp(3.5rem,7.5vw,6.5rem)]">
+    {/*
+      Light ivory philosophy + interactive before/after stack (archived).
+      Active: Philosophy.astro + PhilosophyResults.tsx
+    */}
+    <PhilosophyResults client:load slides={transformationPairs} />
+  </Container>
+</section>

@@ -1,0 +1,49 @@
+---
+import Container from '../ui/Container.astro';
+import FaqAccordion from './FaqAccordion';
+import { faqs } from '../../data/faqs';
+---
+
+<section class="bg-glacier text-obsidian" aria-labelledby="faq-heading">
+  <Container class="py-[var(--section-y)]">
+    <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start lg:gap-x-16 xl:gap-x-20">
+      <div class="min-w-0 lg:col-span-5">
+        <p
+          class="mb-5 font-body text-[0.6875rem] font-medium tracking-[0.18em] text-obsidian/55 uppercase md:mb-7 md:text-[0.75rem] md:tracking-[0.2em]"
+        >
+          FAQs
+        </p>
+        <h2
+          id="faq-heading"
+          class="faq-heading font-display-section leading-[0.92] text-obsidian"
+        >
+          <span class="block lg:whitespace-nowrap">YOUR QUESTIONS.</span>
+          <span class="mt-1 block md:mt-2 lg:whitespace-nowrap">ANSWERED.</span>
+        </h2>
+        <p
+          class="mt-6 max-w-sm font-body text-[1.0625rem] leading-[1.65] text-obsidian/75 md:mt-8 md:text-[1.125rem] md:leading-[1.7]"
+        >
+          Clear answers to the questions we hear most before someone applies. Draft responses are
+          marked for review.
+        </p>
+      </div>
+
+      <div class="min-w-0 lg:col-span-7 lg:pt-1">
+        <FaqAccordion client:visible items={faqs} />
+      </div>
+    </div>
+  </Container>
+</section>
+
+<style>
+  .faq-heading {
+    font-size: clamp(1.875rem, 8vw, 2.75rem);
+  }
+
+  @media (min-width: 1024px) {
+    .faq-heading {
+      /* Sized so "YOUR QUESTIONS." stays one line inside the 5-col rail */
+      font-size: clamp(1.95rem, 2.5vw, 2.35rem);
+    }
+  }
+</style>

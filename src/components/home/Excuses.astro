@@ -1,0 +1,23 @@
+---
+import Container from '../ui/Container.astro';
+import ExcusesShowcase from './ExcusesShowcase';
+import { excuseItems } from '../../data/excuses';
+---
+
+<!--
+  Mobile trial: full-width Obsidian after Ivory Excuses marquee (no inset card).
+  Desktop: Ivory two-column selector + canvas (unchanged via ExcusesShowcase).
+  Restore pre-trial inset panel: see prior ExcusesMobileCarousel panel layout in git.
+  Restore pre-rhythm: Excuses.pre-section-rhythm.astro (+ showcase/carousel snapshots)
+-->
+<section
+  class="excuses-section bg-obsidian text-white lg:bg-ivory lg:text-obsidian"
+  aria-labelledby="excuses-heading"
+  id="excuses"
+  data-nav-surface="dark"
+  data-nav-surface-lg="light"
+>
+  <Container class="pt-[clamp(2.25rem,5vw,3.5rem)] pb-[clamp(2.75rem,6.5vw,4.75rem)] lg:pt-[clamp(3.25rem,7.5vw,7.25rem)] lg:pb-[var(--section-y)]">
+    <ExcusesShowcase client:load items={excuseItems} />
+  </Container>
+</section>

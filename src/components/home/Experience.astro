@@ -1,0 +1,210 @@
+---
+/**
+ * Coaching Experience — premium editorial two-column section.
+ * Photo left / heading + inclusions + CTA right.
+ * Mobile stack: heading → photograph → inclusions → CTA.
+ *
+ * Not currently mounted on the homepage (replaced by the ØVERR1DE Shred Planner).
+ * Preserve this component, data/experience.ts, and photographic assets for
+ * reuse on the dedicated Coaching page.
+ *
+ * Compare / revert (interactive device showcase):
+ * - Experience.coaching-features.astro + ExperienceShowcase.coaching-features.tsx
+ * - ExperienceShowcase.tsx + ExperienceVisuals.tsx
+ */
+import { Image } from 'astro:assets';
+import Container from '../ui/Container.astro';
+import { experienceInclusions } from '../../data/experience';
+import coachingPhoto from '../../assets/home/experience/kyle-coaching.jpg';
+
+const icons: Record<(typeof experienceInclusions)[number]['icon'], string> = {
+  training: 'M3 9v6M21 9v6M6 10.5v3M18 10.5v3M6 12h12M3 10.5h3M18 10.5h3M3 13.5h3M18 13.5h3',
+  nutrition: 'M8 3v7a2 2 0 0 1-2 2H5V3M6 12v9M16 3v9h3a2 2 0 0 0 2-2V3M17.5 12v9',
+  progress: 'M3 17l6-6 4 4 8-8M15 7h5v5',
+  support:
+    'M12 4a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM5.5 20c1.5-2.8 3.9-4.2 6.5-4.2s5 1.4 6.5 4.2',
+  checkins:
+    'M8 3v2M16 3v2M4 9h16M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM9 14l2.2 2.2L16 11.4',
+  adjustments:
+    'M4 8h9M13 8a2.5 2.5 0 1 0 5 0 2.5 2.5 0 0 0-5 0zM20 16H11M11 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z',
+};
+---
+
+<!--
+  Background rhythm: Ivory after Method (Obsidian lg / Ivory mobile).
+  FAQ follows as Obsidian so Method → Experience → FAQ alternates on desktop
+  and Experience → FAQ contrasts on mobile.
+-->
+<section
+  class="experience-section bg-ivory text-obsidian"
+  aria-labelledby="experience-heading"
+  id="experience"
+>
+  <Container class="py-[clamp(3.25rem,6.5vw,5.75rem)]">
+    <div class="experience-grid">
+      <div class="experience-right">
+        <header class="experience-intro">
+          <p
+            class="mb-3 font-body text-[0.6875rem] font-medium tracking-[0.18em] text-obsidian/55 uppercase md:mb-3.5 md:text-[0.75rem] md:tracking-[0.2em]"
+          >
+            The coaching experience
+          </p>
+          <h2
+            id="experience-heading"
+            class="experience-heading font-display-section leading-[0.92] text-obsidian"
+          >
+            <span class="block lg:whitespace-nowrap">EVERY DETAIL.</span>
+            <span class="mt-1 block md:mt-1.5 lg:whitespace-nowrap">DIALLED IN.</span>
+          </h2>
+        </header>
+
+        <div class="experience-copy">
+          <ul class="m-0 list-none border-t border-obsidian/12 p-0" role="list">
+            {
+              experienceInclusions.map((item) => (
+                <li class="grid grid-cols-[auto_1fr] items-start gap-x-4 border-b border-obsidian/12 py-3.5 md:gap-x-5 md:py-4">
+                  <span class="mt-0.5 inline-flex text-ice" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                      <path
+                        d={icons[item.icon]}
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="square"
+                        stroke-linejoin="miter"
+                      />
+                    </svg>
+                  </span>
+                  <div class="min-w-0">
+                    <h3 class="font-functional text-[1.0625rem] leading-snug text-obsidian md:text-[1.125rem]">
+                      {item.title}
+                    </h3>
+                    <p class="mt-1 font-body text-[0.9375rem] leading-[1.55] text-obsidian/65 md:text-[1rem] md:leading-[1.6]">
+                      {item.description}
+                    </p>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+
+          <div class="mt-7 md:mt-8">
+            <a
+              href="/online-coaching"
+              class="group btn-obsidian-fill inline-flex w-full items-center justify-center gap-3 rounded-sm px-7 py-3.5 font-body text-[0.8125rem] font-semibold tracking-[0.04em] text-white uppercase sm:w-auto md:px-9 md:py-4"
+            >
+              <span class="btn-obsidian-fill__label inline-flex items-center gap-3">
+                Explore coaching
+                <span class="btn-arrow btn-obsidian-fill__arrow" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path
+                      d="M3 8h10M9 4l4 4-4 4"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="square"
+                      stroke-linejoin="miter"
+                    ></path>
+                  </svg>
+                </span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <figure class="experience-photo m-0">
+        <Image
+          src={coachingPhoto}
+          alt="Kyle Fuller coaching a client in the studio"
+          widths={[480, 720, 960, 1200]}
+          sizes="(min-width: 1024px) 48vw, 100vw"
+          class="block h-auto w-full object-cover object-center"
+          loading="lazy"
+          decoding="async"
+        />
+      </figure>
+    </div>
+  </Container>
+</section>
+
+<style>
+  .experience-heading {
+    font-size: clamp(1.875rem, 7vw, 2.75rem);
+  }
+
+  .experience-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+
+  /* Mobile: flatten right column so photo can sit between heading and inclusions */
+  .experience-right {
+    display: contents;
+  }
+
+  .experience-intro {
+    order: 1;
+  }
+
+  .experience-photo {
+    order: 2;
+  }
+
+  .experience-copy {
+    order: 3;
+  }
+
+  .experience-photo :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0;
+  }
+
+  @media (min-width: 768px) {
+    .experience-grid {
+      gap: 2.25rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .experience-heading {
+      font-size: clamp(2.15rem, 3.2vw, 3.15rem);
+    }
+
+    .experience-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-items: start;
+      column-gap: 3rem;
+      row-gap: 0;
+    }
+
+    .experience-right {
+      display: flex;
+      flex-direction: column;
+      grid-column: 7 / span 6;
+      grid-row: 1;
+      order: 2;
+      gap: 1.75rem;
+      min-width: 0;
+    }
+
+    .experience-intro,
+    .experience-copy {
+      order: initial;
+    }
+
+    .experience-photo {
+      grid-column: 1 / span 6;
+      grid-row: 1;
+      order: 1;
+      min-width: 0;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .experience-grid {
+      column-gap: 4rem;
+    }
+  }
+</style>

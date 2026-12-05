@@ -1,0 +1,30 @@
+---
+import Button from '../ui/Button.astro';
+import Container from '../ui/Container.astro';
+import { site } from '../../data/site';
+---
+
+<section class="bg-ice text-obsidian" aria-labelledby="final-cta-heading">
+  <Container class="py-[clamp(5.5rem,14vw,11rem)]">
+    <div class="mx-auto max-w-4xl text-center">
+      <h2
+        id="final-cta-heading"
+        class="font-display text-[clamp(2.75rem,8vw,6.5rem)] leading-[0.9] tracking-[-0.04em] text-obsidian"
+      >
+        {site.tagline}
+      </h2>
+
+      <p
+        class="mx-auto mt-8 max-w-lg font-body text-[1.125rem] leading-relaxed text-obsidian/75 md:mt-10 md:text-[1.25rem] md:leading-[1.6]"
+      >
+        Your starting point doesn't define your potential.
+      </p>
+
+      <div class="mt-10 md:mt-14">
+        <Button href="/apply" variant="onIce" arrow>
+          Start your transformation
+        </Button>
+      </div>
+    </div>
+  </Container>
+</section>

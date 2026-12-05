@@ -1,0 +1,187 @@
+---
+/**
+ * PRESERVED — dark cinematic homepage hero.
+ * To restore: in pages/index.astro import Hero from './Hero.cinematic.astro'
+ * (or rename this file back to Hero.astro).
+ *
+ * Temporary cinematic media:
+ * Clean cropped athletic still (no legacy branding), with a slow Ken Burns
+ * motion until professional hero footage is supplied.
+ * Drop a muted looping MP4 at /public/media/hero.mp4 to activate video.
+ */
+import RotatingWord from './RotatingWord';
+import Button from '../ui/Button.astro';
+import { site } from '../../data/site';
+
+const heroVideo = '/media/hero.mp4';
+const heroStill = '/media/hero-temp-still.jpg?v=2';
+---
+
+<section class="relative isolate min-h-svh bg-obsidian text-white" aria-label="Hero">
+  <div class="absolute inset-0 z-0 overflow-hidden" data-hero-media>
+    <img
+      src={heroStill}
+      alt=""
+      class="hero-still absolute inset-0 h-full w-full object-cover object-[center_20%] md:object-center"
+      width="1920"
+      height="1080"
+      decoding="async"
+      fetchpriority="high"
+    />
+    <video
+      class="absolute inset-0 hidden h-full w-full object-cover"
+      muted
+      loop
+      playsinline
+      preload="none"
+      poster={heroStill}
+      aria-hidden="true"
+      data-hero-video
+      data-src={heroVideo}
+    >
+    </video>
+    <div class="absolute inset-0 bg-obsidian/40" aria-hidden="true"></div>
+    <div
+      class="absolute inset-0 bg-[linear-gradient(90deg,rgba(8,9,11,0.88)_0%,rgba(8,9,11,0.55)_42%,rgba(8,9,11,0.22)_100%)]"
+      aria-hidden="true"
+    ></div>
+    <div
+      class="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,9,11,0.55)_0%,rgba(8,9,11,0.18)_28%,rgba(8,9,11,0.08)_42%,rgba(8,9,11,0.82)_100%)]"
+      aria-hidden="true"
+    ></div>
+  </div>
+
+  <div
+    class="relative z-10 mx-auto flex min-h-svh w-full max-w-[var(--container-max)] flex-col justify-end px-[var(--gutter)] pt-[calc(var(--header-height)+0.75rem)] pb-16 sm:pb-20 md:justify-center md:pb-24 md:pt-[calc(var(--header-height)+3.5rem)]"
+  >
+    <div class="w-full max-w-[min(72rem,100%)]">
+      <p
+        class="mb-3 font-body text-[0.6875rem] font-medium tracking-[0.16em] text-white/75 uppercase md:mb-6 md:text-[0.75rem] md:tracking-[0.2em]"
+      >
+        Premium online physique coaching
+      </p>
+
+      <h1 class="font-display-hero hero-headline leading-[0.92] md:leading-[0.88]">
+        <span class="hero-line-static block text-white">OVERRIDE YOUR</span>
+        <span class="hero-line-rotate mt-1 block md:mt-2">
+          <RotatingWord client:load />
+        </span>
+      </h1>
+
+      <p
+        class="mt-3 max-w-xl font-body text-[1.0625rem] leading-relaxed text-glacier/92 md:mt-4 md:text-[1.125rem] md:leading-[1.7]"
+      >
+        {site.description}
+      </p>
+
+      <div class="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-4 md:mt-11">
+        <Button href="/apply" variant="primary" arrow class="w-full sm:w-auto">
+          Start your transformation
+        </Button>
+        <Button href="/results" variant="secondary" arrow class="w-full sm:w-auto">
+          View client results
+        </Button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-still {
+    transform: scale(1.06);
+    animation: hero-drift 32s var(--ease-out) infinite alternate;
+    will-change: transform;
+  }
+
+  /*
+    Keep expanded letterforms (wdth/wght). Desktop: "OVERRIDE YOUR" on
+    one line, rotating word on the next. Mobile: natural wrap allowed.
+    Size tracks available measure so we never compress the font axes.
+  */
+  .hero-headline {
+    font-size: clamp(2.25rem, 7.6vw, 3.75rem);
+    font-stretch: 118%;
+    font-variation-settings: "wght" 900, "wdth" 118;
+  }
+
+  .hero-line-rotate {
+    min-height: 1.1em;
+  }
+
+  @media (min-width: 768px) {
+    .hero-headline {
+      /* ~ "OVERRIDE YOUR" at wdth 125 fits within content - gutters */
+      font-size: clamp(3.25rem, 5.5vw + 1rem, 5.5rem);
+      font-stretch: 125%;
+      font-variation-settings: "wght" 900, "wdth" 125;
+    }
+
+    .hero-line-static {
+      white-space: nowrap;
+    }
+
+    .hero-line-rotate {
+      white-space: nowrap;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .hero-headline {
+      font-size: clamp(4.5rem, 5.2vw, 5.75rem);
+    }
+  }
+
+  @keyframes hero-drift {
+    from {
+      transform: scale(1.06) translate3d(0, 0, 0);
+    }
+    to {
+      transform: scale(1.12) translate3d(-1.25%, -0.75%, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-still {
+      animation: none;
+      transform: scale(1.04);
+    }
+  }
+</style>
+
+<script>
+  async function enableHeroVideo() {
+    const video = document.querySelector<HTMLVideoElement>('[data-hero-video]');
+    if (!video) return;
+
+    const src = video.dataset.src;
+    if (!src) return;
+
+    try {
+      const res = await fetch(src, { method: 'HEAD' });
+      if (!res.ok) return;
+    } catch {
+      return;
+    }
+
+    if (video.querySelector('source')) return;
+
+    const source = document.createElement('source');
+    source.src = src;
+    source.type = 'video/mp4';
+    video.appendChild(source);
+    video.classList.remove('hidden');
+    const still = video.parentElement?.querySelector('.hero-still');
+    if (still instanceof HTMLElement) {
+      still.style.opacity = '0';
+      still.style.transition = 'opacity 600ms ease';
+    }
+    try {
+      await video.play();
+    } catch {
+      // Autoplay blocked — keep still.
+    }
+  }
+
+  enableHeroVideo();
+  document.addEventListener('astro:page-load', enableHeroVideo);
+</script>

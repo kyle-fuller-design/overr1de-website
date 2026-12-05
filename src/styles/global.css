@@ -1,0 +1,406 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+/*
+  Archivo Variable with BOTH weight + width axes.
+  Default `@fontsource-variable/archivo` is weight-only — that made
+  font-stretch ineffective. `standard.css` includes wdth 62–125% and wght 100–900.
+*/
+@import "@fontsource-variable/archivo/standard.css";
+@import "@fontsource-variable/inter";
+
+@theme inline {
+  --color-obsidian: #08090b;
+  --color-graphite: #181b1e;
+  --color-white: #ffffff;
+  --color-ice: #59fffc;
+  --color-silver: #b8c0c7;
+  --color-glacier: #e7eeef;
+  --color-ivory: #f4f3f0;
+
+  --color-bg: #08090b;
+  --color-bg-elevated: #181b1e;
+  --color-bg-light: #e7eeef;
+  --color-fg: #ffffff;
+  --color-fg-muted: #b8c0c7;
+  --color-fg-on-light: #08090b;
+  --color-accent: #59fffc;
+
+  --font-display: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --font-body: "Inter Variable", "Inter", system-ui, sans-serif;
+
+  --text-display-xl: clamp(2.4rem, 8.4vw, 7rem);
+  --text-display-lg: clamp(2.25rem, 5vw, 4.5rem);
+  --text-display-md: clamp(1.75rem, 3.2vw, 2.75rem);
+  --text-title: clamp(1.125rem, 1.5vw, 1.375rem);
+  --text-body: clamp(1rem, 1.05vw, 1.125rem);
+  --text-body-sm: 0.875rem;
+  --text-label: 0.75rem;
+}
+
+@layer base {
+  /*
+    Keep native scroll momentum on touch devices (esp. iOS Safari).
+    Smooth scrolling is fine for fine-pointer desktop anchor jumps only.
+  */
+  html {
+    scroll-behavior: auto;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body.is-nav-open {
+    overflow: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent) 35%, transparent);
+    color: var(--color-white);
+  }
+
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+@layer utilities {
+  /*
+    Typography hierarchy — see DESIGN_SYSTEM.md §3
+    Brand moments: .font-display / .font-display-hero (heavy + extended)
+    Section headings: .font-display-section (refined Archivo)
+    Functional UI titles: .font-functional (Inter, sentence case)
+  */
+
+  /* Brand statements — wide + heavy Archivo (OUTLIER., SHRED., marquee, Final CTA, etc.) */
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 112%;
+    font-variation-settings: "wght" 800, "wdth" 112;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+  }
+
+  /* Hero / maximum impact — maximum Archivo width + weight */
+  .font-display-hero {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 125%;
+    font-variation-settings: "wght" 900, "wdth" 125;
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+  }
+
+  /* Major section headings — refined Archivo; still uppercase and athletic */
+  .font-display-section {
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-stretch: 104%;
+    font-variation-settings: "wght" 650, "wdth" 104;
+    letter-spacing: -0.025em;
+    text-transform: uppercase;
+  }
+
+  /* Accordion / FAQ / functional subheads — Inter, sentence case */
+  .font-functional {
+    font-family: var(--font-body);
+    font-weight: 550;
+    font-variation-settings: "wght" 550;
+    letter-spacing: -0.012em;
+    text-transform: none;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* ==========================================================================
+   Interaction system — see DESIGN_SYSTEM.md §8
+   Apply only to genuinely interactive elements.
+   ========================================================================== */
+
+/*
+  Primary Ice Teal CTA — directional white colour-sweep on hover.
+  Used by Button variant="primary" and header Apply Now.
+  No lift, scale, glow, or repeating animation.
+*/
+.btn-ice-fill {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--color-ice);
+  color: var(--color-obsidian);
+}
+
+.btn-ice-fill__label {
+  position: relative;
+  z-index: 2;
+}
+
+.btn-ice-fill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-color: var(--color-white);
+  transform: translateX(-101%);
+  transition: transform var(--duration-med) var(--ease-out);
+}
+
+.btn-ice-fill:hover::before,
+.btn-ice-fill:focus-visible::before {
+  transform: translateX(0);
+}
+
+/*
+  Obsidian CTA — Ice Teal arrow + diagonal Ice colour-sweep on hover.
+  Used on Ivory surfaces (Excuses desktop CTA, Coaching Experience).
+*/
+.btn-obsidian-fill {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--color-obsidian);
+  color: var(--color-white);
+}
+
+.btn-obsidian-fill__label {
+  position: relative;
+  z-index: 2;
+}
+
+.btn-obsidian-fill__arrow {
+  color: var(--color-ice);
+  transition: color var(--duration-med) var(--ease-out);
+}
+
+.btn-obsidian-fill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-color: var(--color-ice);
+  transform: translateX(-101%) skewX(-12deg);
+  transform-origin: center;
+  width: 120%;
+  left: -10%;
+  transition: transform var(--duration-med) var(--ease-out);
+}
+
+.btn-obsidian-fill:hover,
+.btn-obsidian-fill:focus-visible {
+  color: var(--color-obsidian);
+}
+
+.btn-obsidian-fill:hover .btn-obsidian-fill__arrow,
+.btn-obsidian-fill:focus-visible .btn-obsidian-fill__arrow {
+  color: var(--color-obsidian);
+}
+
+.btn-obsidian-fill:hover::before,
+.btn-obsidian-fill:focus-visible::before {
+  transform: translateX(0) skewX(-12deg);
+}
+
+.btn-obsidian-fill:focus-visible {
+  outline: 2px solid var(--color-ice);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-obsidian-fill::before {
+    transition: none;
+    transform: none;
+    opacity: 0;
+    width: 100%;
+    left: 0;
+  }
+
+  .btn-obsidian-fill:hover::before,
+  .btn-obsidian-fill:focus-visible::before {
+    opacity: 1;
+  }
+
+  .btn-obsidian-fill__arrow {
+    transition: none;
+  }
+}
+
+/* CTA arrow — 3px right on parent hover / focus */
+.btn-arrow {
+  display: inline-flex;
+  transform: translateY(1px);
+  transition: transform var(--duration-hover) var(--ease-out);
+}
+
+:is(a, button):hover .btn-arrow,
+:is(a, button):focus-visible .btn-arrow,
+.group:hover .btn-arrow,
+.group:focus-visible .btn-arrow {
+  transform: translateY(1px) translateX(var(--interact-arrow));
+}
+
+/* Nav links — colour + subtle animated underline */
+.nav-link {
+  position: relative;
+  transition: color var(--duration-hover) var(--ease-out);
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.35em;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--duration-hover) var(--ease-out);
+}
+
+.nav-link:hover::after,
+.nav-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Clickable coach / profile cards — restrained 3px lift */
+.interact-lift {
+  display: block;
+  transition: transform var(--duration-hover) var(--ease-out);
+}
+
+.interact-lift:hover,
+.interact-lift:focus-visible {
+  transform: translateY(var(--interact-lift));
+}
+
+/*
+  Clickable photography — ≤2% zoom inside an overflow clip.
+  Do not use on the interactive Outlier transformation stack.
+*/
+.media-zoom {
+  overflow: hidden;
+}
+
+.media-zoom > img,
+.media-zoom > picture,
+.media-zoom > video {
+  transform: scale(1);
+  transform-origin: center center;
+  transition: transform var(--duration-med) var(--ease-out);
+  will-change: transform;
+}
+
+.media-zoom:hover > img,
+.media-zoom:hover > picture,
+.media-zoom:hover > video,
+a:hover .media-zoom > img,
+a:hover .media-zoom > picture,
+a:hover .media-zoom > video,
+a:focus-visible .media-zoom > img,
+a:focus-visible .media-zoom > picture,
+a:focus-visible .media-zoom > video,
+.interact-lift:hover .media-zoom > img,
+.interact-lift:hover .media-zoom > picture,
+.interact-lift:hover .media-zoom > video,
+.interact-lift:focus-visible .media-zoom > img,
+.interact-lift:focus-visible .media-zoom > picture,
+.interact-lift:focus-visible .media-zoom > video {
+  transform: scale(var(--interact-media-zoom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-ice-fill::before {
+    transition: none;
+    transform: none;
+    opacity: 0;
+  }
+
+  .btn-ice-fill:hover::before,
+  .btn-ice-fill:focus-visible::before {
+    opacity: 1;
+  }
+
+  .btn-arrow,
+  .nav-link,
+  .nav-link::after,
+  .interact-lift,
+  .media-zoom > img,
+  .media-zoom > picture,
+  .media-zoom > video {
+    transition: none !important;
+  }
+
+  :is(a, button):hover .btn-arrow,
+  :is(a, button):focus-visible .btn-arrow,
+  .group:hover .btn-arrow,
+  .group:focus-visible .btn-arrow {
+    transform: translateY(1px);
+  }
+
+  .nav-link::after {
+    transform: none;
+    opacity: 0;
+  }
+
+  .nav-link:hover::after,
+  .nav-link:focus-visible::after {
+    opacity: 1;
+  }
+
+  .interact-lift:hover,
+  .interact-lift:focus-visible {
+    transform: none;
+  }
+
+  .media-zoom:hover > img,
+  .media-zoom:hover > picture,
+  .media-zoom:hover > video,
+  a:hover .media-zoom > img,
+  a:hover .media-zoom > picture,
+  a:hover .media-zoom > video,
+  a:focus-visible .media-zoom > img,
+  a:focus-visible .media-zoom > picture,
+  a:focus-visible .media-zoom > video,
+  .interact-lift:hover .media-zoom > img,
+  .interact-lift:hover .media-zoom > picture,
+  .interact-lift:hover .media-zoom > video,
+  .interact-lift:focus-visible .media-zoom > img,
+  .interact-lift:focus-visible .media-zoom > picture,
+  .interact-lift:focus-visible .media-zoom > video {
+    transform: none;
+  }
+}

@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../components/layout/BaseLayout.astro';
+/**
+ * Active hero: denser transformation-wall campaign (Hero.astro).
+ * Compare / revert (hero):
+ * - Hero.transformation-wall.astro — first wall pass (larger tiles)
+ * - Hero.atmosphere.astro — Ø watermark + charcoal/teal wash
+ * - Hero.portrait-cutout.astro — flat cutout (pre-atmosphere)
+ * - Hero.campaign-cutout.astro — black→white campaign + cutout
+ * - Hero.cinematic.astro — original dark cinematic
+ * - Hero.editorial-light.astro — white editorial
+ * - Hero.hybrid-split.astro — framed studio JPG hybrid
+ * - Hero.cutout.astro — cutout on solid Obsidian
+ * - Hero.campaign-jpg.astro — JPG plate campaign attempt
+ *
+ * Compare / revert (inner-section typography, pre-type-refine):
+ * - Experience.pre-type-refine.astro + ExperienceShowcase.pre-type-refine.tsx
+ * - Faq.pre-type-refine.astro + FaqAccordion.pre-type-refine.tsx
+ * - Coaches.pre-type-refine.astro
+ * - Method.pre-type-refine.astro
+ * - FinalCta.pre-type-refine.astro
+ *
+ * Compare / revert (brand marquee):
+ * - BrandMarquee.pre-ice-refine.tsx — Glacier / heavy / dot separators
+ *
+ * Compare / revert (coaching experience → excuses):
+ * - Experience.coaching-features.astro + ExperienceShowcase.coaching-features.tsx
+ *   + ExperienceVisuals.coaching-features.tsx
+ * - Excuses.brochure.* + excuses.brochure.ts (text-heavy excuses panel)
+ */
+import Hero from '../components/home/Hero.astro';
+import BrandMarqueeSection from '../components/home/BrandMarqueeSection.astro';
+import Philosophy from '../components/home/Philosophy.astro';
+import Method from '../components/home/Method.astro';
+import Excuses from '../components/home/Excuses.astro';
+import Coaches from '../components/home/Coaches.astro';
+import Faq from '../components/home/Faq.astro';
+import FinalCta from '../components/home/FinalCta.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout title={`${site.name} — ${site.tagline}`} description={site.description}>
+  <Hero />
+  <BrandMarqueeSection />
+  {/* Transformations.astro + TransformationCarousel preserved for restore */}
+  <Philosophy />
+  <Method />
+  <Excuses />
+  <Coaches />
+  <Faq />
+  <FinalCta />
+</BaseLayout>

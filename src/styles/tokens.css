@@ -1,0 +1,54 @@
+:root {
+  /* Brand palette */
+  --color-obsidian: #08090b;
+  --color-graphite: #181b1e;
+  --color-white: #ffffff;
+  --color-ice: #59fffc;
+  --color-silver: #b8c0c7;
+  --color-glacier: #e7eeef;
+  --color-ivory: #f4f3f0;
+
+  /* Semantic */
+  --color-bg: var(--color-obsidian);
+  --color-bg-elevated: var(--color-graphite);
+  --color-bg-light: var(--color-glacier);
+  --color-fg: var(--color-white);
+  --color-fg-muted: var(--color-silver);
+  --color-fg-on-light: var(--color-obsidian);
+  --color-accent: var(--color-ice);
+  --color-border: color-mix(in srgb, var(--color-silver) 28%, transparent);
+
+  /*
+    Display stack: swap Archivo → Monument Extended by changing --font-display-family
+    and adding @font-face files under src/assets/fonts when licensed files arrive.
+  */
+  --font-display-family: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --font-body-family: "Inter Variable", "Inter", system-ui, sans-serif;
+  --font-display: var(--font-display-family);
+  --font-body: var(--font-body-family);
+
+  /* Fluid type */
+  --text-display-xl: clamp(2.4rem, 8.4vw, 7rem);
+  --text-display-lg: clamp(2.25rem, 5vw, 4.5rem);
+  --text-display-md: clamp(1.75rem, 3.2vw, 2.75rem);
+  --text-title: clamp(1.125rem, 1.5vw, 1.375rem);
+  --text-body: clamp(1rem, 1.05vw, 1.125rem);
+  --text-body-sm: 0.875rem;
+  --text-label: 0.75rem;
+
+  /* Layout */
+  --container-max: 75rem;
+  --container-editorial: 46rem;
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --header-height: 4.75rem;
+  --section-y: clamp(4rem, 10vw, 10rem);
+
+  /* Motion — hover interactions target ~200–350ms */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 200ms;
+  --duration-hover: 280ms;
+  --duration-med: 350ms;
+  --interact-lift: -3px;
+  --interact-arrow: 3px;
+  --interact-media-zoom: 1.015;
+}

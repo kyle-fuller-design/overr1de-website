@@ -1,0 +1,29 @@
+---
+/**
+ * Isolated preview — Daily System / mentality visual (ascending accumulation).
+ * Not linked from the live homepage navigation.
+ */
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import DailySystem from '../../components/home/DailySystem.astro';
+import { site } from '../../data/site';
+---
+
+<BaseLayout
+  title={`Daily System preview — ${site.name}`}
+  description="Isolated preview of the ØVERR1DE daily systems / consistency visual."
+  noindex={true}
+>
+  <div class="border-b border-white/10 bg-obsidian px-[var(--gutter)] py-4">
+    <p class="mx-auto max-w-[var(--container-max)] font-body text-[0.75rem] tracking-[0.08em] text-white/45 uppercase">
+      Preview · Not on homepage · Scroll to drive accumulation ·
+      <a href="/" class="text-ice underline-offset-2 hover:underline">Return home</a>
+    </p>
+  </div>
+
+  <!-- Natural scroll runway — no sticky capture -->
+  <div class="bg-obsidian" style="min-height: 42vh" aria-hidden="true"></div>
+
+  <DailySystem />
+
+  <div class="bg-obsidian" style="min-height: 70vh" aria-hidden="true"></div>
+</BaseLayout>

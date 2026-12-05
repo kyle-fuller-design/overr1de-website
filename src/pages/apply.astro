@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import Container from '../components/ui/Container.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout
+  title={`Apply for Coaching — ${site.name}`}
+  description="Start your transformation with ØVERR1DE. Application experience coming soon."
+>
+  <section class="min-h-[70svh] bg-obsidian pt-[calc(var(--header-height)+4rem)] pb-24">
+    <Container>
+      <p class="mb-4 font-display text-[0.7rem] tracking-[0.3em] text-silver">Apply</p>
+      <h1 class="font-display text-display-md text-white">Start your transformation.</h1>
+      <p class="mt-6 max-w-xl text-silver">
+        The bespoke multi-step coaching application will live here. The route is ready; the full form
+        and CRM integration will be implemented in a later phase.
+      </p>
+    </Container>
+  </section>
+</BaseLayout>

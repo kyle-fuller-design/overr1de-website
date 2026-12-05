@@ -1,0 +1,20 @@
+---
+import Container from '../ui/Container.astro';
+import PhilosophyResults from './PhilosophyResults';
+import { transformationPairs } from '../../data/transformations';
+---
+
+<!--
+  Background rhythm: Obsidian across all breakpoints (matches desktop campaign treatment).
+  Restore pre-rhythm: Philosophy.pre-section-rhythm.astro + PhilosophyResults.pre-section-rhythm.tsx
+  Light-only compare: Philosophy.light.astro + PhilosophyResults.light.tsx
+-->
+<section
+  class="relative overflow-hidden bg-obsidian text-white"
+  aria-labelledby="philosophy-heading"
+  data-nav-surface="dark"
+>
+  <Container class="relative z-[1] py-[clamp(3.5rem,7.5vw,6.5rem)]">
+    <PhilosophyResults client:load slides={transformationPairs} />
+  </Container>
+</section>

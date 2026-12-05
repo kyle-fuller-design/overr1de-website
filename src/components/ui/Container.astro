@@ -1,0 +1,19 @@
+---
+interface Props {
+  class?: string;
+  as?: 'div' | 'section' | 'header' | 'footer' | 'main';
+  narrow?: boolean;
+}
+
+const { class: className = '', as: Tag = 'div', narrow = false } = Astro.props;
+---
+
+<Tag
+  class:list={[
+    'mx-auto w-full px-[var(--gutter)]',
+    narrow ? 'max-w-[var(--container-editorial)]' : 'max-w-[var(--container-max)]',
+    className,
+  ]}
+>
+  <slot />
+</Tag>

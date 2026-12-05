@@ -1,0 +1,275 @@
+---
+/**
+ * PRESERVED — continuous black→white campaign hero with cutout.
+ * Restore: import from '../components/home/Hero.campaign-cutout.astro'
+ *
+ * Other preserved variants:
+ * - Hero.cinematic.astro
+ * - Hero.editorial-light.astro
+ * - Hero.hybrid-split.astro
+ * - Hero.cutout.astro
+ * - Hero.campaign-jpg.astro
+ */
+import { Image } from 'astro:assets';
+import RotatingWord from './RotatingWord';
+import Button from '../ui/Button.astro';
+import { site } from '../../data/site';
+import heroCutout from '../../assets/home/hero/kyle-client-cutout.png';
+---
+
+<section
+  class="hero-campaign relative isolate min-h-svh overflow-x-clip text-white"
+  aria-label="Hero"
+  data-hero-surface="campaign"
+>
+  <div class="hero-campaign-shell relative z-10 mx-auto grid min-h-svh w-full grid-cols-1 lg:grid-cols-12 lg:items-stretch">
+    <div
+      class="hero-campaign-copy relative z-20 flex min-w-0 flex-col justify-center px-[var(--gutter)] pb-8 pt-[calc(var(--header-height)+1.1rem)] sm:pb-10 md:pt-[calc(var(--header-height)+1.75rem)] lg:col-span-5 lg:pb-16 lg:pr-4 lg:pt-[calc(var(--header-height)+1.5rem)] xl:pr-6"
+    >
+      <div class="hero-campaign-copy-inner w-full min-w-0 max-w-xl lg:ml-auto lg:max-w-[34rem] xl:max-w-[36rem]">
+        <p
+          class="mb-3 font-body text-[0.6875rem] font-medium tracking-[0.16em] text-white/70 uppercase md:mb-5 md:text-[0.75rem] md:tracking-[0.2em]"
+        >
+          Premium online physique coaching
+        </p>
+
+        <h1 class="font-display-hero hero-campaign-headline min-w-0 leading-[0.92] text-white md:leading-[0.88]">
+          <span class="hero-campaign-static block">OVERRIDE YOUR</span>
+          <span class="hero-campaign-rotate mt-1 block md:mt-2">
+            <RotatingWord client:load />
+          </span>
+        </h1>
+
+        <p
+          class="mt-3 max-w-md font-body text-[1.0625rem] leading-relaxed text-glacier/90 md:mt-4 md:text-[1.125rem] md:leading-[1.7]"
+        >
+          {site.description}
+        </p>
+
+        <div class="mt-8 flex w-full min-w-0 flex-col gap-3 sm:mt-9 sm:flex-row sm:items-stretch sm:gap-3 md:mt-10">
+          <Button href="/apply" variant="primary" arrow class="hero-campaign-btn">
+            Start your transformation
+          </Button>
+          <Button href="/results" variant="secondary" arrow class="hero-campaign-btn">
+            View client results
+          </Button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="hero-campaign-stage relative z-10 flex min-h-[min(82vw,28rem)] min-w-0 items-end justify-center sm:min-h-[32rem] lg:col-span-7 lg:min-h-svh lg:items-end lg:justify-end"
+    >
+      <Image
+        src={heroCutout}
+        alt="ØVERR1DE coach with a client transformation result"
+        class="hero-campaign-photo relative h-auto w-full max-w-[30rem] select-none object-contain object-bottom sm:max-w-[34rem]"
+        widths={[480, 720, 960, 1280, 1519]}
+        sizes="(max-width: 1023px) 92vw, 50vw"
+        loading="eager"
+        fetchpriority="high"
+        format="png"
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  /*
+    ONE continuous horizontal field — no column fills, no photo plate, no seam layers.
+    Cutout sits only on the resolved white side.
+  */
+  .hero-campaign {
+    background-color: #08090b;
+    background-image: linear-gradient(
+      90deg,
+      #08090b 0%,
+      #08090b 38%,
+      #141516 46%,
+      #5c5d5f 52%,
+      #d8d8d8 57%,
+      #ffffff 61%,
+      #ffffff 100%
+    );
+  }
+
+  .hero-campaign-headline {
+    font-size: clamp(2.45rem, 8.2vw, 3.85rem);
+    font-stretch: 118%;
+    font-variation-settings: "wght" 900, "wdth" 118;
+  }
+
+  .hero-campaign-rotate {
+    min-height: 1.1em;
+  }
+
+  /* :global — Button is a child component; scoped selectors won't reach its root */
+  :global(.hero-campaign-btn) {
+    width: 100%;
+    min-height: 3.15rem;
+    justify-content: center;
+    white-space: nowrap;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+    font-size: 0.75rem !important;
+    letter-spacing: 0.03em !important;
+  }
+
+  .hero-campaign-photo {
+    /* No plate / frame — subjects float on the white field */
+    filter: none;
+  }
+
+  @media (min-width: 640px) {
+    :global(.hero-campaign-btn) {
+      width: auto;
+      min-height: 3.25rem;
+      flex: 0 0 auto;
+      padding-left: 1.15rem !important;
+      padding-right: 1.15rem !important;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .hero-campaign {
+      background-image: linear-gradient(
+        90deg,
+        #08090b 0%,
+        #08090b 39%,
+        #161718 47%,
+        #636466 53%,
+        #dedede 58%,
+        #ffffff 62%,
+        #ffffff 100%
+      );
+    }
+
+    .hero-campaign-headline {
+      font-size: clamp(3.25rem, 5.4vw + 0.75rem, 5.25rem);
+      font-stretch: 125%;
+      font-variation-settings: "wght" 900, "wdth" 125;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hero-campaign {
+      /* Long soft wash; pure white before the cutout so subjects stay undarkened */
+      background-image: linear-gradient(
+        90deg,
+        #08090b 0%,
+        #08090b 34%,
+        #121314 42%,
+        #4a4b4d 49%,
+        #cfcfcf 54%,
+        #ffffff 58%,
+        #ffffff 100%
+      );
+    }
+
+    .hero-campaign-copy {
+      padding-left: max(var(--gutter), calc((100vw - var(--container-max)) / 2 + var(--gutter)));
+    }
+
+    .hero-campaign-copy-inner {
+      max-width: 30rem;
+    }
+
+    .hero-campaign-headline {
+      font-size: clamp(2.75rem, 2.7vw + 0.45rem, 4.5rem);
+    }
+
+    .hero-campaign-static {
+      white-space: nowrap;
+    }
+
+    .hero-campaign-stage {
+      padding-right: max(1rem, calc((100vw - var(--container-max)) / 2 + var(--gutter)));
+      padding-bottom: 0;
+      /*
+        Grid column starts ~41.7vw; pure white resolves ~58vw.
+        Pad so the cutout never sits in the grey wash.
+      */
+      padding-left: max(3rem, calc(59vw - 41.666vw));
+    }
+
+    .hero-campaign-photo {
+      width: auto;
+      height: min(90svh, 100%);
+      max-width: min(100%, 34rem);
+      max-height: min(90svh, 48rem);
+      margin-left: auto;
+      object-fit: contain;
+      object-position: right bottom;
+    }
+
+    :global(.hero-campaign-btn) {
+      flex: 0 0 auto;
+      min-width: 0;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .hero-campaign {
+      background-image: linear-gradient(
+        90deg,
+        #08090b 0%,
+        #08090b 33%,
+        #101112 41%,
+        #525355 48.5%,
+        #d4d4d4 54%,
+        #ffffff 57.5%,
+        #ffffff 100%
+      );
+    }
+
+    .hero-campaign-copy-inner {
+      max-width: 32rem;
+    }
+
+    .hero-campaign-headline {
+      font-size: clamp(3.35rem, 3.3vw, 5rem);
+    }
+
+    .hero-campaign-photo {
+      max-width: min(100%, 40rem);
+    }
+  }
+
+  @media (min-width: 1536px) {
+    .hero-campaign-photo {
+      max-width: min(100%, 44rem);
+    }
+  }
+
+  /* Stacked mobile: continuous vertical wash into white — full figures visible */
+  @media (max-width: 1023px) {
+    .hero-campaign {
+      background-image: linear-gradient(
+        180deg,
+        #08090b 0%,
+        #08090b 42%,
+        #2a2b2e 50%,
+        #9a9b9c 56%,
+        #ffffff 63%,
+        #ffffff 100%
+      );
+    }
+
+    .hero-campaign-stage {
+      min-height: min(110vw, 40rem);
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .hero-campaign-photo {
+      max-width: min(92vw, 28rem);
+      max-height: min(110vw, 40rem);
+      height: auto;
+      width: 100%;
+      padding-inline: var(--gutter);
+      padding-bottom: 0;
+      object-fit: contain;
+      object-position: center bottom;
+    }
+  }
+</style>

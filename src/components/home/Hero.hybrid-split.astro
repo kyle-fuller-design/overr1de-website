@@ -1,0 +1,204 @@
+---
+/**
+ * PRESERVED — hybrid split with framed studio JPG (pre-cutout experiment).
+ * Restore: import from '../components/home/Hero.hybrid-split.astro'
+ *
+ * Other preserved heroes:
+ * - Hero.cinematic.astro (original dark cinematic)
+ * - Hero.editorial-light.astro (white editorial)
+ */
+import { Image } from 'astro:assets';
+import RotatingWord from './RotatingWord';
+import Button from '../ui/Button.astro';
+import { site } from '../../data/site';
+import heroPhoto from '../../assets/home/hero/kyle-client-studio.jpg';
+---
+
+<section
+  class="hero-hybrid relative isolate overflow-x-clip bg-obsidian text-white"
+  aria-label="Hero"
+  data-hero-surface="hybrid"
+>
+  <div class="relative mx-auto grid min-h-svh w-full grid-cols-1 lg:grid-cols-12 lg:items-stretch">
+    <!-- Left: dedicated copy field — never shares space with the subjects -->
+    <div
+      class="hero-hybrid-copy relative z-20 flex flex-col justify-center px-[var(--gutter)] pb-10 pt-[calc(var(--header-height)+1.25rem)] sm:pb-12 md:pt-[calc(var(--header-height)+2rem)] lg:col-span-5 lg:pb-20 lg:pr-4 lg:pt-[calc(var(--header-height)+1.5rem)] xl:col-span-5 xl:pr-6"
+    >
+      <div class="hero-hybrid-copy-inner w-full">
+        <p
+          class="mb-3 font-body text-[0.6875rem] font-medium tracking-[0.16em] text-white/70 uppercase md:mb-5 md:text-[0.75rem] md:tracking-[0.2em]"
+        >
+          Premium online physique coaching
+        </p>
+
+        <h1 class="font-display-hero hero-hybrid-headline leading-[0.92] md:leading-[0.88]">
+          <span class="hero-hybrid-static block text-white">OVERRIDE YOUR</span>
+          <span class="hero-hybrid-rotate mt-1 block md:mt-2">
+            <RotatingWord client:load />
+          </span>
+        </h1>
+
+        <p
+          class="mt-3 max-w-xl font-body text-[1.0625rem] leading-relaxed text-glacier/90 md:mt-4 md:text-[1.125rem] md:leading-[1.7]"
+        >
+          {site.description}
+        </p>
+
+        <div class="mt-8 flex w-full flex-col gap-3 sm:mt-9 sm:w-auto sm:flex-row sm:items-stretch sm:gap-4 md:mt-10">
+          <Button href="/apply" variant="primary" arrow class="w-full whitespace-nowrap sm:w-auto">
+            Start your transformation
+          </Button>
+          <Button href="/results" variant="secondary" arrow class="w-full whitespace-nowrap sm:w-auto">
+            View client results
+          </Button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: full photographic composition, intentionally placed -->
+    <div
+      class="hero-hybrid-stage relative z-10 flex min-h-[min(78vw,28rem)] items-end justify-center sm:min-h-[32rem] lg:col-span-7 lg:min-h-svh lg:items-center lg:justify-center xl:col-span-7"
+    >
+      <!-- Soft seam only — dark text field → photo, without covering faces or physique -->
+      <div class="hero-hybrid-seam pointer-events-none absolute inset-y-0 left-0 z-10 hidden lg:block" aria-hidden="true"></div>
+
+      <!-- Soft top veil for nav over the brighter studio plate (right side only) -->
+      <div class="hero-hybrid-top pointer-events-none absolute inset-x-0 top-0 z-10 h-[4.5rem] lg:h-[5.5rem]" aria-hidden="true"></div>
+
+      <Image
+        src={heroPhoto}
+        alt="ØVERR1DE coach with a client transformation result"
+        class="hero-hybrid-photo relative z-0 h-full w-full select-none object-contain object-bottom lg:object-center"
+        widths={[640, 960, 1280, 1600, 2048]}
+        sizes="(max-width: 1023px) 100vw, 58vw"
+        loading="eager"
+        fetchpriority="high"
+        quality={85}
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  /*
+    Photo stage: cinematic neutral behind the plate (softens pure studio white
+    letterboxing) while the image itself stays object-contain so both people
+    remain fully visible — zoomed out, not cropped into the copy.
+  */
+  .hero-hybrid-stage {
+    background:
+      radial-gradient(120% 80% at 70% 40%, #1c1e21 0%, #121314 55%, #0c0d0f 100%);
+  }
+
+  .hero-hybrid-photo {
+    /* Slight cinematic settle — keep physiques clear, mute pure white flash */
+    filter: brightness(0.97) contrast(1.03) saturate(0.94);
+  }
+
+  /* Narrow seam only at the column join — does not reach faces / midsections */
+  .hero-hybrid-seam {
+    width: clamp(3.5rem, 8%, 5.5rem);
+    background: linear-gradient(
+      90deg,
+      #08090b 0%,
+      rgba(8, 9, 11, 0.55) 42%,
+      rgba(8, 9, 11, 0.12) 78%,
+      transparent 100%
+    );
+  }
+
+  .hero-hybrid-top {
+    background: linear-gradient(
+      180deg,
+      rgba(8, 9, 11, 0.55) 0%,
+      rgba(8, 9, 11, 0.18) 60%,
+      transparent 100%
+    );
+  }
+
+  .hero-hybrid-headline {
+    font-size: clamp(2.35rem, 8vw, 3.75rem);
+    font-stretch: 118%;
+    font-variation-settings: "wght" 900, "wdth" 118;
+  }
+
+  .hero-hybrid-rotate {
+    min-height: 1.1em;
+  }
+
+  @media (min-width: 768px) {
+    .hero-hybrid-headline {
+      font-size: clamp(3.1rem, 5vw + 0.75rem, 4.75rem);
+      font-stretch: 125%;
+      font-variation-settings: "wght" 900, "wdth" 125;
+    }
+
+    .hero-hybrid-static,
+    .hero-hybrid-rotate {
+      white-space: nowrap;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hero-hybrid-copy {
+      /* Solid dark field — copy never shares pixels with the photograph */
+      background: #08090b;
+      padding-left: max(var(--gutter), calc((100vw - var(--container-max)) / 2 + var(--gutter)));
+    }
+
+    .hero-hybrid-copy-inner {
+      max-width: 32rem;
+    }
+
+    .hero-hybrid-photo {
+      /*
+        Contained within the right column — zoomed out so both people read
+        fully; placed as a plate, not a stretched full-bleed crop.
+      */
+      width: 100%;
+      height: auto;
+      max-height: min(94svh, 100%);
+      padding: 1.25rem 1.5rem 1.25rem 0.5rem;
+      object-fit: contain;
+      object-position: center center;
+    }
+
+    .hero-hybrid-headline {
+      font-size: clamp(2.75rem, 2.9vw + 0.55rem, 4.5rem);
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .hero-hybrid-headline {
+      font-size: clamp(3.35rem, 3.5vw, 4.85rem);
+    }
+
+    .hero-hybrid-photo {
+      padding: 1.5rem 2.25rem 1.5rem 0.75rem;
+    }
+
+    .hero-hybrid-seam {
+      width: clamp(3.25rem, 6%, 5rem);
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .hero-hybrid-copy {
+      background: #08090b;
+    }
+
+    .hero-hybrid-photo {
+      max-height: min(86vw, 36rem);
+      padding-inline: var(--gutter);
+      padding-bottom: 1rem;
+    }
+
+    .hero-hybrid-top {
+      background: linear-gradient(
+        180deg,
+        rgba(8, 9, 11, 0.35) 0%,
+        transparent 100%
+      );
+    }
+  }
+</style>

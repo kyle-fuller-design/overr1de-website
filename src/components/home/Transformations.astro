@@ -1,0 +1,52 @@
+---
+import TransformationCarousel from './TransformationCarousel';
+import Button from '../ui/Button.astro';
+import Container from '../ui/Container.astro';
+import { transformationSlides } from '../../data/transformations';
+---
+
+<section class="bg-white text-obsidian" aria-labelledby="transformations-heading">
+  <Container class="py-[var(--section-y)]">
+    <div>
+      <p
+        class="mb-5 font-body text-[0.6875rem] font-medium tracking-[0.18em] text-obsidian/50 uppercase md:mb-7 md:text-[0.75rem] md:tracking-[0.2em]"
+      >
+        Client transformations
+      </p>
+      <h2
+        id="transformations-heading"
+        class="transformations-heading font-display leading-[0.92] tracking-[-0.035em] text-obsidian"
+      >
+        <span class="block lg:whitespace-nowrap">REAL PEOPLE.</span>
+        <span class="mt-1 block md:mt-2 lg:whitespace-nowrap">EXTRAORDINARY RESULTS.</span>
+      </h2>
+      <p
+        class="mt-6 max-w-xl font-body text-[1.0625rem] leading-relaxed text-obsidian/70 md:mt-8 md:text-[1.125rem] md:leading-[1.7]"
+      >
+        Physique transformations from ambitious individuals who refused to settle.
+      </p>
+    </div>
+
+    <div class="mt-12 md:mt-16 lg:mt-20">
+      <TransformationCarousel client:visible slides={transformationSlides} />
+    </div>
+
+    <div class="mt-12 md:mt-16">
+      <Button href="/results" variant="outline" arrow>
+        View all client results
+      </Button>
+    </div>
+  </Container>
+</section>
+
+<style>
+  .transformations-heading {
+    font-size: clamp(2.25rem, 6.2vw, 4.35rem);
+  }
+
+  @media (min-width: 1024px) {
+    .transformations-heading {
+      font-size: clamp(3.1rem, 4.35vw, 4.25rem);
+    }
+  }
+</style>

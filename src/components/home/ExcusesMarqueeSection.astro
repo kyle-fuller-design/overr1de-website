@@ -1,0 +1,18 @@
+---
+/**
+ * Mobile-only Ivory marquee introducing the Override Your Excuses section.
+ * Reuses BrandMarquee; hidden from lg+ so desktop rhythm stays unchanged.
+ * Revert: remove from index.astro.
+ */
+import BrandMarquee from './BrandMarquee';
+---
+
+<div class="excuses-marquee-section lg:hidden" data-excuses-marquee data-nav-surface="light">
+  <BrandMarquee
+    client:visible
+    statement="OVERRIDE YOUR EXCUSES."
+    variant="ivory"
+    emphasis="strong"
+    title="Override your excuses"
+  />
+</div>

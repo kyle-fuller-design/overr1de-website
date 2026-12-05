@@ -1,0 +1,81 @@
+---
+import Container from '../ui/Container.astro';
+import FaqAccordion from './FaqAccordion';
+import { faqs } from '../../data/faqs';
+---
+
+<!--
+  Mobile trial: Ivory surface after Obsidian Shred Planner.
+  Desktop: Obsidian (unchanged).
+  Restore prior pair: Faq.pre-section-rhythm.astro + FaqAccordion.pre-section-rhythm.tsx
+-->
+<section
+  class="faq-section bg-ivory text-obsidian lg:bg-obsidian lg:text-white"
+  aria-labelledby="faq-heading"
+  id="faq"
+  data-nav-surface="light"
+  data-nav-surface-lg="dark"
+>
+  <Container class="py-[var(--section-y)]">
+    <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start lg:gap-x-16 xl:gap-x-20">
+      <div class="min-w-0 lg:col-span-5">
+        <p
+          class="faq-eyebrow mb-5 font-body text-[0.6875rem] font-medium tracking-[0.18em] uppercase md:mb-7 md:text-[0.75rem] md:tracking-[0.2em]"
+        >
+          FAQs
+        </p>
+        <h2
+          id="faq-heading"
+          class="faq-heading font-display-section leading-[0.92]"
+        >
+          <span class="block lg:whitespace-nowrap">YOUR QUESTIONS.</span>
+          <span class="mt-1 block md:mt-2 lg:whitespace-nowrap">ANSWERED.</span>
+        </h2>
+        <p
+          class="faq-intro mt-6 hidden max-w-sm font-body text-[1.0625rem] leading-[1.65] md:mt-8 md:text-[1.125rem] md:leading-[1.7] lg:block"
+        >
+          Clear answers to the questions we hear most before someone applies. Draft responses are
+          marked for review.
+        </p>
+      </div>
+
+      <div class="min-w-0 lg:col-span-7 lg:pt-1">
+        <FaqAccordion client:visible items={faqs} />
+      </div>
+    </div>
+  </Container>
+</section>
+
+<style>
+  .faq-section {
+    --faq-eyebrow: rgba(8, 9, 11, 0.45);
+    --faq-heading: #08090b;
+    --faq-intro: rgba(8, 9, 11, 0.65);
+  }
+
+  .faq-eyebrow {
+    color: var(--faq-eyebrow);
+  }
+
+  .faq-heading {
+    color: var(--faq-heading);
+    font-size: clamp(1.875rem, 8vw, 2.75rem);
+  }
+
+  .faq-intro {
+    color: var(--faq-intro);
+  }
+
+  @media (min-width: 1024px) {
+    .faq-section {
+      --faq-eyebrow: rgba(255, 255, 255, 0.55);
+      --faq-heading: #ffffff;
+      --faq-intro: rgba(255, 255, 255, 0.7);
+    }
+
+    .faq-heading {
+      /* Sized so "YOUR QUESTIONS." stays one line inside the 5-col rail */
+      font-size: clamp(1.95rem, 2.5vw, 2.35rem);
+    }
+  }
+</style>

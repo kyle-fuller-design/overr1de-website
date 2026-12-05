@@ -1,0 +1,31 @@
+---
+/**
+ * Isolated preview — ØVERR1DE Shred Planner.
+ * Homepage also mounts PhysiqueProjection.astro after Method.
+ * Kept as a noindex sandbox for visual / calc iteration.
+ */
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import PhysiqueProjection from '../../components/home/PhysiqueProjection.astro';
+import { site } from '../../data/site';
+---
+
+<BaseLayout
+  title={`Physique Projection preview — ${site.name}`}
+  description="Isolated preview of the ØVERR1DE physique transformation projection tool."
+  noindex={true}
+>
+  <div class="border-b border-white/10 bg-obsidian px-[var(--gutter)] py-4">
+    <p
+      class="mx-auto max-w-[var(--container-max)] font-body text-[0.75rem] tracking-[0.08em] text-white/45 uppercase"
+    >
+      Preview · Also on homepage · Calculations are illustrative ·
+      <a href="/" class="text-ice underline-offset-2 hover:underline">Return home</a>
+    </p>
+  </div>
+
+  <div class="bg-obsidian" style="min-height: 12vh" aria-hidden="true"></div>
+
+  <PhysiqueProjection />
+
+  <div class="bg-obsidian" style="min-height: 30vh" aria-hidden="true"></div>
+</BaseLayout>

@@ -1,0 +1,9 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Preview and production both ship the static build only.
+# /reference is excluded via .gitignore and .netlifyignore.

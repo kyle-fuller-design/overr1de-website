@@ -1,0 +1,135 @@
+---
+/**
+ * PRESERVED — transparent cutout hero on Obsidian.
+ * Restore: import from '../components/home/Hero.cutout.astro'
+ */
+import { Image } from 'astro:assets';
+import RotatingWord from './RotatingWord';
+import Button from '../ui/Button.astro';
+import { site } from '../../data/site';
+import heroCutout from '../../assets/home/hero/kyle-client-cutout.png';
+---
+
+<section
+  class="hero-cutout relative isolate overflow-x-clip bg-obsidian text-white"
+  aria-label="Hero"
+  data-hero-surface="hybrid"
+>
+  <div class="hero-cutout-grid relative mx-auto grid min-h-svh w-full grid-cols-1 lg:grid-cols-2">
+    <!-- Column 1: copy only — constrained so nothing spills into photography -->
+    <div class="hero-cutout-copy relative z-20 flex min-w-0 flex-col justify-center bg-obsidian px-[var(--gutter)] pb-10 pt-[calc(var(--header-height)+1.25rem)] sm:pb-12 md:pt-[calc(var(--header-height)+2rem)] lg:pb-20 lg:pr-8 lg:pt-[calc(var(--header-height)+1.75rem)] xl:pr-10">
+      <div class="hero-cutout-copy-inner w-full min-w-0 max-w-xl lg:ml-auto lg:max-w-[34rem]">
+        <p
+          class="mb-3 font-body text-[0.6875rem] font-medium tracking-[0.16em] text-white/70 uppercase md:mb-5 md:text-[0.75rem] md:tracking-[0.2em]"
+        >
+          Premium online physique coaching
+        </p>
+
+        <h1 class="font-display-hero hero-cutout-headline min-w-0 leading-[0.92] text-white md:leading-[0.88]">
+          <span class="block">OVERRIDE YOUR</span>
+          <span class="hero-cutout-rotate mt-1 block md:mt-2">
+            <RotatingWord client:load className="max-w-full" />
+          </span>
+        </h1>
+
+        <p
+          class="mt-3 max-w-md font-body text-[1.0625rem] leading-relaxed text-glacier/90 md:mt-4 md:text-[1.125rem] md:leading-[1.7]"
+        >
+          {site.description}
+        </p>
+
+        <div class="mt-8 flex w-full min-w-0 flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:items-stretch sm:gap-3 md:mt-10">
+          <Button href="/apply" variant="primary" arrow class="w-full justify-center sm:w-auto sm:flex-1 sm:basis-[12.5rem] lg:flex-initial">
+            Start your transformation
+          </Button>
+          <Button href="/results" variant="secondary" arrow class="w-full justify-center sm:w-auto sm:flex-1 sm:basis-[12.5rem] lg:flex-initial">
+            View client results
+          </Button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Column 2: cutout photography only -->
+    <div
+      class="hero-cutout-stage relative z-10 flex min-h-[min(88vw,30rem)] min-w-0 items-end justify-center overflow-hidden bg-obsidian px-[var(--gutter)] pb-6 sm:min-h-[34rem] sm:pb-8 lg:min-h-svh lg:items-end lg:justify-center lg:px-6 lg:pb-0 xl:px-8"
+    >
+      <Image
+        src={heroCutout}
+        alt="ØVERR1DE coach with a client transformation result"
+        class="hero-cutout-photo relative h-auto w-full max-w-[28rem] select-none object-contain object-bottom sm:max-w-[32rem] lg:max-h-[min(94svh,56rem)] lg:max-w-none lg:w-auto"
+        widths={[480, 720, 960, 1280, 1519]}
+        sizes="(max-width: 1023px) 90vw, 48vw"
+        loading="eager"
+        fetchpriority="high"
+        format="png"
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-cutout-headline {
+    font-size: clamp(2.35rem, 8vw, 3.65rem);
+    font-stretch: 115%;
+    font-variation-settings: "wght" 900, "wdth" 115;
+    /* Allow wrapping inside the text column (up to three lines) — no forced nowrap */
+  }
+
+  .hero-cutout-rotate {
+    min-height: 1.1em;
+    max-width: 100%;
+  }
+
+  .hero-cutout-photo {
+    /* Soft ground contact only — no gradient washes or framed plate */
+    filter: drop-shadow(0 28px 48px rgba(0, 0, 0, 0.55));
+  }
+
+  @media (min-width: 768px) {
+    .hero-cutout-headline {
+      font-size: clamp(2.85rem, 4.6vw + 0.4rem, 4.35rem);
+      font-stretch: 120%;
+      font-variation-settings: "wght" 900, "wdth" 120;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hero-cutout-copy {
+      padding-left: max(var(--gutter), calc((100vw - var(--container-max)) / 2 + var(--gutter)));
+    }
+
+    .hero-cutout-headline {
+      font-size: clamp(2.65rem, 2.7vw + 0.5rem, 4.25rem);
+      font-stretch: 122%;
+      font-variation-settings: "wght" 900, "wdth" 122;
+    }
+
+    .hero-cutout-stage {
+      padding-right: max(var(--gutter), calc((100vw - var(--container-max)) / 2 + var(--gutter)));
+    }
+
+    .hero-cutout-photo {
+      width: auto;
+      height: min(94svh, 100%);
+      max-width: min(100%, 40rem);
+      object-fit: contain;
+      object-position: center bottom;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .hero-cutout-headline {
+      font-size: clamp(3.15rem, 3.2vw, 4.65rem);
+    }
+
+    .hero-cutout-photo {
+      max-width: min(100%, 44rem);
+    }
+  }
+
+  @media (min-width: 1536px) {
+    .hero-cutout-photo {
+      max-width: min(100%, 48rem);
+    }
+  }
+</style>
