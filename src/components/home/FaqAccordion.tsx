@@ -7,7 +7,7 @@ type Props = {
 
 export default function FaqAccordion({ items }: Props) {
   const baseId = useId();
-  const [openId, setOpenId] = useState<string | null>(items[0]?.id ?? null);
+  const [openId, setOpenId] = useState<string | null>(null);
 
   return (
     <div className="faq-accordion border-t border-obsidian/10 lg:border-white/12">
@@ -52,16 +52,17 @@ export default function FaqAccordion({ items }: Props) {
               id={panelId}
               role="region"
               aria-labelledby={buttonId}
-              hidden={!isOpen}
-              className={isOpen ? 'pb-7 md:pb-8' : undefined}
+              aria-hidden={!isOpen}
+              className={`grid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+              }`}
             >
-              <div className="max-w-2xl pl-9 md:pl-12">
-                <p className="font-body text-[1rem] leading-[1.65] text-[#2a2c30] md:text-[1.0625rem] md:leading-[1.7] lg:text-white/70">
-                  {item.answer}
-                </p>
-                <p className="mt-3 font-body text-[0.75rem] tracking-[0.08em] text-obsidian/40 uppercase lg:text-white/40">
-                  Draft answer — pending review
-                </p>
+              <div className="overflow-hidden">
+                <div className={`max-w-2xl pl-9 md:pl-12 ${isOpen ? 'pb-7 md:pb-8' : 'pb-0'}`}>
+                  <p className="font-body text-[1rem] leading-[1.65] text-[#2a2c30] md:text-[1.0625rem] md:leading-[1.7] lg:text-white/70">
+                    {item.answer}
+                  </p>
+                </div>
               </div>
             </div>
           </div>

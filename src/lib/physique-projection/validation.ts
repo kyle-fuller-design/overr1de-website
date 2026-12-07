@@ -14,9 +14,9 @@ export const LIMITS = {
   goalWeightKgFloor: 40,
   /** Approximate healthy BMI used to raise the goal-weight floor by height. */
   goalBmiFloor: 18.5,
-  /** Minimum meaningful weight loss for a projection. */
+  /** Minimum meaningful weight reduction (current − target) for a projection. */
   minLossKg: 1,
-  /** Cap desired loss as a share of current weight (illustrative public model). */
+  /** Cap total loss as a share of current weight (illustrative public model). */
   maxLossFraction: 0.35,
   /** Current estimated BF — visitors may enter as low as 8%. */
   bodyFatMin: 8,
@@ -28,12 +28,12 @@ export const LIMITS = {
   targetBodyFatSelectMinMale: 8,
   targetBodyFatSelectMinFemale: 12,
   /**
-   * Suitability floors for automated timeframe estimates by sex.
-   * Selectable values below this still receive illustrative composition maths;
-   * timeframe estimation is withheld pending individual assessment.
+   * Soft suitability advisory floors by sex (not calculation gates).
+   * Mathematical scenarios still run below these; the UI notes that a personalised
+   * coaching timeframe requires individual assessment.
    */
   targetBodyFatMinMale: 10,
-  /** Female timeframe floor — accounts for higher essential fat. */
+  /** Female advisory floor — accounts for higher essential fat. */
   targetBodyFatMinFemale: 16,
   targetBodyFatMax: 40,
   /** Require at least this much BF% reduction to project. */
@@ -55,8 +55,8 @@ export type ProjectionInputs = {
   sex: BiologicalSex | null;
   heightCm: number;
   currentWeightKg: number;
-  /** Weight-loss mode: kilograms to lose. */
-  desiredLossKg: number;
+  /** Weight-loss mode: absolute goal weight in kilograms. Ignored in body-composition mode. */
+  targetWeightKg: number;
   /** Body-composition mode. */
   currentBodyFatPct: number;
   targetBodyFatPct: number;
@@ -88,6 +88,22 @@ export function minimumGoalWeightKg(heightCm: number): number {
   return Math.max(LIMITS.goalWeightKgFloor, bmiFloorWeightKg(heightCm));
 }
 
+/**
+ * Inclusive By Weight target-weight bounds for a known current weight and height.
+ * Max is just below current (min meaningful loss). Min respects the goal floor and
+ * the conservative maximum-loss fraction.
+ */
+export function targetWeightBoundsKg(
+  currentWeightKg: number,
+  heightCm: number,
+): { minKg: number; maxKg: number } {
+  const goalFloor = minimumGoalWeightKg(heightCm);
+  const minByFraction = currentWeightKg * (1 - LIMITS.maxLossFraction);
+  const minKg = Math.max(goalFloor, minByFraction);
+  const maxKg = currentWeightKg - LIMITS.minLossKg;
+  return { minKg, maxKg };
+}
+
 /** Minimum selectable target body fat in the calculator UI by sex. */
 export function targetBodyFatSelectMin(sex: BiologicalSex): number {
   return sex === 'female'
@@ -96,27 +112,33 @@ export function targetBodyFatSelectMin(sex: BiologicalSex): number {
 }
 
 /**
- * Suitability floor for automated timeframe estimates by sex.
- * Composition maths may still run below this; timeframe estimation does not.
+ * Soft suitability advisory floor by sex.
+ * Does not change weekly rates or withhold mathematical scenario weeks.
  */
 export function targetBodyFatFloor(sex: BiologicalSex): number {
   return sex === 'female' ? LIMITS.targetBodyFatMinFemale : LIMITS.targetBodyFatMinMale;
 }
 
-/** True when composition may be illustrated but timeframe needs individual assessment. */
-export function targetRequiresTimeframeAssessment(
+/**
+ * True when the target sits below the soft advisory floor.
+ * Mathematical scenarios still run; a personalised coaching timeframe needs assessment.
+ */
+export function targetRequiresPersonalAssessment(
   sex: BiologicalSex,
   targetBodyFatPct: number,
 ): boolean {
   return targetBodyFatPct < targetBodyFatFloor(sex);
 }
 
-/** Compact qualification when automated timeframe cannot be formed for lean targets. */
-export const TIMEFRAME_ASSESSMENT_COPY =
-  'A personalised timeframe is required for this advanced physique goal.';
+/** @deprecated Use {@link targetRequiresPersonalAssessment}. */
+export const targetRequiresTimeframeAssessment = targetRequiresPersonalAssessment;
 
-/** Compact status label in the timeframe slot (assessment fallback). */
-export const TIMEFRAME_ASSESSMENT_STATUS = 'Personalised timeframe';
+/** Soft suitability note shown alongside mathematical scenarios for lean targets. */
+export const PERSONAL_ASSESSMENT_COPY =
+  'These figures are illustrative mathematical scenarios. A personalised timeframe for advanced physique goals still needs individual assessment.';
+
+/** @deprecated Use {@link PERSONAL_ASSESSMENT_COPY}. */
+export const TIMEFRAME_ASSESSMENT_COPY = PERSONAL_ASSESSMENT_COPY;
 
 export function assessSuitability(inputs: ProjectionInputs): SuitabilityResult {
   const { isAdultConfirmed, heightCm, currentWeightKg, mode, sex } = inputs;
@@ -157,12 +179,23 @@ export function assessSuitability(inputs: ProjectionInputs): SuitabilityResult {
   const goalFloor = minimumGoalWeightKg(heightCm);
 
   if (mode === 'weight_loss') {
-    const loss = inputs.desiredLossKg;
-    if (!Number.isFinite(loss) || loss < LIMITS.minLossKg) {
+    const target = inputs.targetWeightKg;
+    if (!Number.isFinite(target)) {
       return {
         ok: false,
         code: 'loss_too_small',
-        message: 'Increase the desired weight loss slightly to generate a meaningful projection.',
+        message:
+          'Enter a target weight below your current weight to generate a meaningful projection.',
+      };
+    }
+
+    const loss = currentWeightKg - target;
+    if (loss < LIMITS.minLossKg - 1e-6) {
+      return {
+        ok: false,
+        code: 'loss_too_small',
+        message:
+          'Enter a target weight at least 1 kg below your current weight to generate a meaningful projection.',
       };
     }
 
@@ -176,8 +209,7 @@ export function assessSuitability(inputs: ProjectionInputs): SuitabilityResult {
       };
     }
 
-    const goal = currentWeightKg - loss;
-    if (goal < goalFloor - 1e-6) {
+    if (target < goalFloor - 1e-6) {
       return {
         ok: false,
         code: 'goal_too_low',
@@ -248,7 +280,8 @@ export const SUITABILITY_COPY: Record<SuitabilityFailureCode, string> = {
   weight_out_of_range: 'Enter a current weight within the supported range to generate a projection.',
   goal_too_low:
     'That goal weight sits below a conservative threshold for this tool. Apply for a personalised assessment.',
-  loss_too_small: 'Increase the desired weight loss slightly to generate a meaningful projection.',
+  loss_too_small:
+    'Enter a target weight at least 1 kg below your current weight to generate a meaningful projection.',
   loss_too_large:
     'That target is beyond what this illustrative tool can project. Apply for an individual assessment.',
   body_fat_out_of_range:

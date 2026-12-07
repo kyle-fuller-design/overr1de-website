@@ -3,6 +3,14 @@ import { Image } from 'astro:assets';
 import logo from '../../assets/brand/overr1de-logo-long.png';
 import { primaryNav, applyCta } from '../../data/nav';
 import { site } from '../../data/site';
+
+const normalizePath = (path: string) => {
+  if (!path || path === '/') return '/';
+  return path.replace(/\/+$/, '') || '/';
+};
+
+const currentPath = normalizePath(Astro.url.pathname);
+const isCurrent = (href: string) => normalizePath(href) === currentPath;
 ---
 
 <header
@@ -40,8 +48,12 @@ import { site } from '../../data/site';
         primaryNav.map((item) => (
           <a
             href={item.href}
-            class="nav-link font-body text-[0.8125rem] font-medium tracking-[0.06em] text-white/80 uppercase hover:text-white"
+            class:list={[
+              'nav-link font-body text-[0.8125rem] font-medium tracking-[0.06em] uppercase hover:text-white',
+              isCurrent(item.href) ? 'text-white' : 'text-white/80',
+            ]}
             data-nav-link
+            aria-current={isCurrent(item.href) ? 'page' : undefined}
           >
             {item.label}
           </a>
@@ -90,8 +102,12 @@ import { site } from '../../data/site';
         primaryNav.map((item) => (
           <a
             href={item.href}
-            class="py-5 font-display text-[2rem] leading-none tracking-[-0.02em] text-white transition-colors hover:text-ice first:pt-0"
+            class:list={[
+              'py-5 font-display text-[2rem] leading-none tracking-[-0.02em] transition-colors hover:text-ice first:pt-0',
+              isCurrent(item.href) ? 'text-ice' : 'text-white',
+            ]}
             data-mobile-link
+            aria-current={isCurrent(item.href) ? 'page' : undefined}
           >
             {item.label}
           </a>
@@ -212,7 +228,14 @@ import { site } from '../../data/site';
     const syncSurface = (menuOpen = toggle.getAttribute('aria-expanded') === 'true') => {
       const hero = document.querySelector<HTMLElement>('[aria-label="Hero"]');
       if (!hero || !header) {
-        setSurface({ ink: 'dark', frosted: false, scrim: false }, menuOpen);
+        // Non-homepage shells (e.g. /apply) can opt into a solid dark bar.
+        const solidDarkPage = Boolean(
+          document.querySelector('[data-nav-surface="dark"]'),
+        );
+        setSurface(
+          { ink: 'dark', frosted: false, scrim: false, solidDark: solidDarkPage },
+          menuOpen,
+        );
         return;
       }
 

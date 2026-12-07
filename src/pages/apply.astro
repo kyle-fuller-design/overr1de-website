@@ -1,21 +1,76 @@
 ---
+/**
+ * Bespoke coaching application experience.
+ * Shared site header on intro; session mode centres the logo and hides nav.
+ */
 import BaseLayout from '../components/layout/BaseLayout.astro';
-import Container from '../components/ui/Container.astro';
+import CoachingApplication from '../components/apply/CoachingApplication';
 import { site } from '../data/site';
 ---
 
 <BaseLayout
   title={`Apply for Coaching — ${site.name}`}
-  description="Start your transformation with ØVERR1DE. Application experience coming soon."
+  description="Tell us about yourself, your goals and what you want to achieve. Start your ØVERR1DE coaching application."
+  showFooter={false}
 >
-  <section class="min-h-[70svh] bg-obsidian pt-[calc(var(--header-height)+4rem)] pb-24">
-    <Container>
-      <p class="mb-4 font-display text-[0.7rem] tracking-[0.3em] text-silver">Apply</p>
-      <h1 class="font-display text-display-md text-white">Start your transformation.</h1>
-      <p class="mt-6 max-w-xl text-silver">
-        The bespoke multi-step coaching application will live here. The route is ready; the full form
-        and CRM integration will be implemented in a later phase.
-      </p>
-    </Container>
-  </section>
+  <div data-nav-surface="dark" data-apply-shell>
+    <CoachingApplication client:load />
+  </div>
 </BaseLayout>
+
+<style is:global>
+  /*
+    Apply-page header morph only — other pages are untouched.
+    Intro: standard site header. Session: centred logo, nav hidden.
+  */
+  body:has([data-apply-shell]) [data-site-header] [data-desktop-nav],
+  body:has([data-apply-shell]) [data-site-header] [data-menu-toggle] {
+    transition:
+      opacity 360ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 360ms linear;
+  }
+
+  body:has([data-apply-shell]) [data-site-header] [data-logo-link] {
+    transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  body:has([data-apply-shell]) [data-apply-exit] {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  body[data-apply-mode='session'] [data-site-header] {
+    background-color: #08090b;
+  }
+
+  body[data-apply-mode='session'] [data-site-header] [data-header-scrim] {
+    opacity: 0 !important;
+  }
+
+  body[data-apply-mode='session'] [data-site-header] [data-desktop-nav],
+  body[data-apply-mode='session'] [data-site-header] [data-menu-toggle] {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  body[data-apply-mode='session'] [data-mobile-nav] {
+    display: none !important;
+  }
+
+  body[data-apply-mode='session'] [data-apply-exit] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body:has([data-apply-shell]) [data-site-header] [data-desktop-nav],
+    body:has([data-apply-shell]) [data-site-header] [data-menu-toggle],
+    body:has([data-apply-shell]) [data-site-header] [data-logo-link],
+    body:has([data-apply-shell]) [data-apply-exit] {
+      transition: none;
+    }
+  }
+</style>

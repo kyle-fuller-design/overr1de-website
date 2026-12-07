@@ -58,13 +58,31 @@ export function stonePoundsToKg(stones: number, pounds: number): number {
   return lbToKg(stones * LB_PER_STONE + pounds);
 }
 
-/** Convert centimetres → feet + inches (inches in [0, 12)). */
+/** Convert centimetres → feet + inches (fractional inches in [0, 12)). */
 export function cmToFeetInches(cm: number): FeetInches {
   const totalInches = cm / CM_PER_INCH;
   let feet = Math.floor(totalInches / INCHES_PER_FOOT);
   let inches = totalInches - feet * INCHES_PER_FOOT;
 
   if (inches >= INCHES_PER_FOOT - 1e-9) {
+    feet += 1;
+    inches = 0;
+  }
+
+  return { feet, inches };
+}
+
+/**
+ * Convert centimetres → whole feet + whole inches for UI display.
+ * Rounding to the nearest inch first keeps FT/IN ↔ CM switches stable and
+ * prevents sibling-field drift when editing one imperial field at a time.
+ */
+export function cmToNearestFeetInches(cm: number): FeetInches {
+  let totalInches = Math.round(cm / CM_PER_INCH);
+  let feet = Math.floor(totalInches / INCHES_PER_FOOT);
+  let inches = totalInches - feet * INCHES_PER_FOOT;
+
+  if (inches >= INCHES_PER_FOOT) {
     feet += 1;
     inches = 0;
   }
@@ -102,8 +120,8 @@ export function formatHeightCm(cm: number, unit: HeightUnit): string {
   if (unit === 'cm') {
     return `${roundHeightCm(cm)} cm`;
   }
-  const { feet, inches } = cmToFeetInches(cm);
-  return `${feet}′ ${Math.round(inches)}″`;
+  const { feet, inches } = cmToNearestFeetInches(cm);
+  return `${feet}′ ${inches}″`;
 }
 
 /** Convert a display weight value (single number) into kg for kg/lb modes. */

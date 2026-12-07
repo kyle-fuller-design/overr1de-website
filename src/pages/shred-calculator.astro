@@ -1,0 +1,41 @@
+---
+/**
+ * Dedicated Shred Calculator tool page — shared PhysiqueProjection component.
+ * Minimal shell: header, calculator, footer. No marketing sections.
+ */
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import PhysiqueProjection from '../components/home/PhysiqueProjection.astro';
+import { site } from '../data/site';
+
+const title = `Free Fat Loss & Body Fat Calculator | ${site.name}`;
+const description =
+  'Estimate how long it could take to reach your target weight or body fat percentage with the free ØVERR1DE Shred Calculator.';
+const canonical = new URL('/shred-calculator', site.url).toString();
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'ØVERR1DE Shred Calculator',
+  applicationCategory: 'HealthApplication',
+  operatingSystem: 'Any',
+  url: canonical,
+  description,
+  isAccessibleForFree: true,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'GBP',
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: site.name,
+    url: site.url,
+  },
+};
+---
+
+<BaseLayout title={title} description={description}>
+  <PhysiqueProjection variant="page" />
+
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+</BaseLayout>

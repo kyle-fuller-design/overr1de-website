@@ -1,35 +1,45 @@
-import { useEffect, useId, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import {
+  invalidNumberMessage,
+  isOutOfRange,
+  outOfRangeMessage,
+} from './fieldValidation';
+import {
+  MeasureFieldError,
   MeasureInputShell,
   MeasureNumberField,
   MeasureStaticUnit,
-  SLIDER_TRACK_ACTIVE,
-  SLIDER_TRACK_INACTIVE,
 } from './UnifiedMeasureInput';
 
 type Props = {
   label: string;
-  /** `null` = untouched — dash placeholder, grey track, no active fill. */
+  /** `null` = untouched — dash placeholder. */
   value: number | null;
   min: number;
-  /** Visible slider / nudge ceiling (may extend below entryMax). */
+  /** Soft ceiling used when deriving related bounds. */
   max: number;
   /**
-   * Hard ceiling for typed entry and ± nudges.
-   * Defaults to `max`. Use when the track starts lower but manual entry may raise it.
+   * Hard ceiling for typed entry.
+   * Defaults to `max`. Use when the soft range starts lower but manual entry may raise it.
    */
   entryMax?: number;
   step: number;
   onChange: (value: number) => void;
+  /** Reports calculator-limit validity after blur / bound changes. */
+  onValidityChange?: (valid: boolean) => void;
+  /** Override the default “between min and max” message. */
+  getErrorMessage?: (parsed: number, min: number, max: number) => string;
+  /** Unit fragment for the default range message (e.g. `kg`, `%`). */
+  rangeUnit?: string;
   formatDisplay?: (value: number) => string;
   unitLabel?: string;
   unitControl?: ReactNode;
   decimals?: number;
+  /** Step index (1-based) shown beside the label. */
+  stepNumber?: number;
+  /** Completion tick beside the label — must be false while invalid. */
+  complete?: boolean;
 };
-
-function clamp(value: number, min: number, max: number) {
-  return Math.min(max, Math.max(min, value));
-}
 
 /** Format for instrument readout — no trailing zeros. */
 export function formatInstrumentValue(value: number, decimals = 1): string {
@@ -45,40 +55,91 @@ export default function ProjectionSlider({
   entryMax,
   step,
   onChange,
+  onValidityChange,
+  getErrorMessage,
+  rangeUnit = '',
   formatDisplay,
   unitLabel,
   unitControl,
   decimals = 1,
+  stepNumber,
+  complete = false,
 }: Props) {
   const id = useId();
   const inputId = `${id}-input`;
+  const errorId = `${id}-error`;
   const [draft, setDraft] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const validityRef = useRef(true);
   const committed = value != null && Number.isFinite(value);
   const hardMax = entryMax ?? max;
-  const trackMax = Math.min(hardMax, Math.max(max, committed ? value : max));
+  const invalid = error != null;
 
-  // Keep the readout in sync when ± controls or the track update the value.
+  const reportValidity = (valid: boolean) => {
+    if (validityRef.current === valid) return;
+    validityRef.current = valid;
+    onValidityChange?.(valid);
+  };
+
+  const messageFor = (parsed: number) =>
+    getErrorMessage?.(parsed, min, hardMax) ??
+    outOfRangeMessage(label, min, hardMax, rangeUnit, decimals);
+
+  // Sync draft from committed value when parent changes it externally.
   useEffect(() => {
+    if (error) return;
     setDraft(null);
-  }, [value]);
+  }, [value, error]);
 
-  const progress = !committed || trackMax === min ? 0 : ((value - min) / (trackMax - min)) * 100;
+  // Re-check committed values when calculator bounds move (e.g. target vs current).
+  useEffect(() => {
+    if (draft != null) return;
+    if (value == null || !Number.isFinite(value)) {
+      setError(null);
+      reportValidity(true);
+      return;
+    }
+    if (isOutOfRange(value, min, hardMax)) {
+      setError(messageFor(value));
+      reportValidity(false);
+      return;
+    }
+    if (error) setError(null);
+    reportValidity(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional bound/value watch
+  }, [value, min, hardMax, draft]);
+
   const shown =
     draft ??
     (committed ? (formatDisplay?.(value) ?? formatInstrumentValue(value, decimals)) : '');
 
-  const commitDraft = () => {
-    if (draft == null) return;
-    const trimmed = draft.trim();
+  const commitDraft = (rawOverride?: string) => {
+    const raw = rawOverride ?? draft;
+    if (raw == null) return;
+    const trimmed = raw.trim();
     if (trimmed === '' || trimmed === '—' || trimmed === '-') {
       setDraft(null);
+      setError(null);
+      reportValidity(true);
       return;
     }
     const parsed = Number.parseFloat(trimmed.replace(',', '.'));
-    if (Number.isFinite(parsed)) {
-      const snapped = Math.round(parsed / step) * step;
-      onChange(clamp(Number(snapped.toFixed(4)), min, hardMax));
+    if (!Number.isFinite(parsed)) {
+      setDraft(raw);
+      setError(invalidNumberMessage());
+      reportValidity(false);
+      return;
     }
+    const snapped = Number((Math.round(parsed / step) * step).toFixed(4));
+    if (isOutOfRange(snapped, min, hardMax)) {
+      setDraft(raw);
+      setError(messageFor(snapped));
+      reportValidity(false);
+      return;
+    }
+    setError(null);
+    reportValidity(true);
+    onChange(snapped);
     setDraft(null);
   };
 
@@ -90,303 +151,73 @@ export default function ProjectionSlider({
 
   return (
     <div className="projection-slider">
-      <div className="mb-2.5 flex items-center justify-between gap-3 max-[340px]:flex-wrap">
+      <div className="pp-measure-row flex items-center justify-between gap-3 max-[340px]:flex-wrap">
         <label
-          htmlFor={id}
-          className="pp-label min-w-0 shrink font-body text-[0.9375rem] leading-none font-medium text-white normal-case sm:text-base lg:text-obsidian"
+          htmlFor={inputId}
+          className="pp-label flex min-w-0 shrink items-center gap-2 font-body text-[0.9375rem] leading-none font-medium text-white normal-case sm:text-base lg:text-obsidian"
         >
-          {label}
+          {stepNumber != null ? (
+            <MeasureStepMarker step={stepNumber} complete={complete && !invalid} />
+          ) : null}
+          <span className="min-w-0">{label}</span>
         </label>
         <MeasureInputShell
+          valueInputId={inputId}
+          invalid={invalid}
           unit={unitControl ?? (unitLabel ? <MeasureStaticUnit label={unitLabel} /> : null)}
         >
           <MeasureNumberField
             id={inputId}
             ariaLabel={`${label} value`}
+            ariaInvalid={invalid}
+            ariaDescribedBy={invalid ? errorId : undefined}
             value={shown}
             placeholder="—"
             empty={!committed && draft == null}
+            inputMode={decimals === 0 ? 'numeric' : 'decimal'}
             onChange={setDraft}
-            onBlur={commitDraft}
+            onBlur={(event) => commitDraft(event.currentTarget.value)}
             onKeyDown={onKeyDown}
           />
         </MeasureInputShell>
       </div>
-
-      <ProjectionRange
-        id={id}
-        min={min}
-        max={trackMax}
-        hardMax={hardMax}
-        step={step}
-        value={committed ? value : min}
-        committed={committed}
-        progress={progress}
-        ariaLabel={label}
-        valueText={
-          committed
-            ? (formatDisplay?.(value) ??
-              `${formatInstrumentValue(value, decimals)}${unitLabel ? ` ${unitLabel}` : ''}`)
-            : 'Not set'
-        }
-        onChange={onChange}
-      />
+      {error ? <MeasureFieldError id={errorId} message={error} /> : null}
     </div>
   );
 }
 
-type RangeProps = {
-  id: string;
-  min: number;
-  max: number;
-  /** Ceiling for ± nudges when higher than the visible track max. */
-  hardMax?: number;
-  step: number;
-  /** Override ± button increment; defaults to `step`. */
-  nudgeStep?: number;
-  value: number;
-  /** When false, no black fill — handle sits at the left of the grey track. */
-  committed?: boolean;
-  progress: number;
-  ariaLabel: string;
-  valueText: string;
-  onChange: (value: number) => void;
-};
-
-const THUMB_SIZE = 16;
-const TRACK_HEIGHT = 24;
-const TRACK_RADIUS = 12;
-const TRACK_PAD = 4;
-const END_INSET = TRACK_PAD + THUMB_SIZE / 2; // 12
-const HIT_AREA = 44;
-const ICON_SIZE = 17;
-
-function snapToStep(value: number, min: number, step: number) {
-  if (step <= 0) return value;
-  const snapped = Math.round((value - min) / step) * step + min;
-  return Number(snapped.toFixed(6));
-}
-
-/**
- * Integrated pill track — handle + active fill share one progress formula when committed.
- * Uncommitted: full inactive track, white handle at the left, no Obsidian fill.
- * Minimal − / + nudge controls flank the track without adding vertical height.
- */
-export function ProjectionRange({
-  id,
-  min,
-  max,
-  hardMax,
+/** Step index / completion tick beside measurement labels. */
+export function MeasureStepMarker({
   step,
-  nudgeStep,
-  value,
-  committed = true,
-  progress: _progressPercent,
-  ariaLabel,
-  valueText,
-  onChange,
-}: RangeProps) {
-  void _progressPercent;
-  const buttonStep = nudgeStep ?? step;
-  const nudgeMax = hardMax ?? max;
-  const progress = !committed
-    ? 0
-    : max === min
-      ? 0
-      : Math.min(1, Math.max(0, (value - min) / (max - min)));
-
-  const activeTrackWidth = !committed
-    ? '0px'
-    : `calc(${END_INSET * 2}px + (100% - ${END_INSET * 2}px) * ${progress})`;
-  const handleLeft = `calc(${TRACK_PAD}px + (100% - ${END_INSET * 2}px) * ${progress})`;
-
-  const atMin = committed && value <= min + 1e-9;
-  const atMax = committed && value >= nudgeMax - 1e-9;
-  const minusDisabled = !committed || atMin;
-  const plusDisabled = committed && atMax;
-
-  const nudge = (direction: -1 | 1) => {
-    if (!committed) {
-      if (direction > 0) onChange(min);
-      return;
-    }
-    const next = snapToStep(value + direction * buttonStep, min, buttonStep);
-    onChange(clamp(next, min, nudgeMax));
-  };
-
+  complete,
+}: {
+  step: number;
+  complete: boolean;
+}) {
   return (
-    <div className="projection-range-row flex items-center">
-      <button
-        type="button"
-        className="projection-range-nudge"
-        aria-label={`Decrease ${ariaLabel}`}
-        disabled={minusDisabled}
-        onClick={() => nudge(-1)}
-      >
-        <svg width={ICON_SIZE} height={ICON_SIZE} viewBox="0 0 17 17" aria-hidden="true">
-          <path
-            d="M3.5 8.5h10"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="square"
-          />
-        </svg>
-      </button>
-
-      <div className="projection-range-wrap relative min-w-0 flex-1" style={{ height: HIT_AREA }}>
-        <div
-          className="pointer-events-none absolute top-1/2 right-0 left-0 -translate-y-1/2 overflow-hidden"
-          style={{
-            height: TRACK_HEIGHT,
-            borderRadius: TRACK_RADIUS,
-            backgroundColor: SLIDER_TRACK_INACTIVE,
-          }}
+    <span
+      className="pp-step-marker inline-flex w-[1.35rem] shrink-0 items-center justify-start font-body text-[0.6875rem] leading-none font-semibold tracking-[0.06em] tabular-nums"
+      aria-hidden="true"
+    >
+      {complete ? (
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 12 12"
+          className="pp-step-marker__tick"
         >
-          <div
-            className="h-full"
-            style={{
-              width: activeTrackWidth,
-              borderRadius: TRACK_RADIUS,
-              backgroundColor: SLIDER_TRACK_ACTIVE,
-            }}
-          />
-        </div>
-
-        <input
-          id={id}
-          type="range"
-          min={min}
-          max={max}
-          step={step}
-          value={committed ? value : min}
-          aria-label={ariaLabel}
-          aria-valuemin={min}
-          aria-valuemax={max}
-          aria-valuenow={committed ? value : undefined}
-          aria-valuetext={valueText}
-          onChange={(event) => onChange(Number(event.target.value))}
-          className="projection-range absolute top-0 bottom-0 cursor-pointer appearance-none bg-transparent"
-          style={{ left: END_INSET, right: END_INSET, width: 'auto' }}
-        />
-
-        <div
-          aria-hidden="true"
-          className="projection-range__handle pointer-events-none absolute top-1/2 -translate-y-1/2 rounded-full"
-          style={{
-            width: THUMB_SIZE,
-            height: THUMB_SIZE,
-            left: handleLeft,
-            backgroundColor: 'var(--pp-handle, #ffffff)',
-            boxShadow: 'var(--pp-handle-ring, none)',
-          }}
-        />
-      </div>
-
-      <button
-        type="button"
-        className="projection-range-nudge"
-        aria-label={`Increase ${ariaLabel}`}
-        disabled={plusDisabled}
-        onClick={() => nudge(1)}
-      >
-        <svg width={ICON_SIZE} height={ICON_SIZE} viewBox="0 0 17 17" aria-hidden="true">
           <path
-            d="M8.5 3.5v10M3.5 8.5h10"
+            d="M2.25 6.1 4.85 8.6 9.75 3.4"
+            fill="none"
             stroke="currentColor"
-            strokeWidth="1.5"
+            strokeWidth="1.6"
             strokeLinecap="square"
+            strokeLinejoin="miter"
           />
         </svg>
-      </button>
-
-      <style>{`
-        .projection-range-nudge {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-          width: ${HIT_AREA}px;
-          height: ${HIT_AREA}px;
-          margin: 0;
-          padding: 0;
-          border: 0;
-          background: transparent;
-          color: var(--pp-nudge, #08090b);
-          cursor: pointer;
-          -webkit-tap-highlight-color: transparent;
-          transition: color 140ms ease, opacity 140ms ease, transform 120ms ease;
-        }
-        .projection-range-nudge:hover:not(:disabled) {
-          color: var(--pp-nudge, #08090b);
-          opacity: 0.72;
-        }
-        .projection-range-nudge:active:not(:disabled) {
-          opacity: 1;
-          transform: scale(0.92);
-        }
-        .projection-range-nudge:disabled {
-          opacity: 0.22;
-          cursor: default;
-        }
-        .projection-range-nudge:focus {
-          outline: none;
-        }
-        .projection-range-nudge:focus-visible {
-          outline: 2px solid var(--pp-nudge, #08090b);
-          outline-offset: 2px;
-        }
-        .projection-range {
-          -webkit-tap-highlight-color: transparent;
-          accent-color: transparent;
-        }
-        .projection-range::-webkit-slider-runnable-track {
-          height: ${HIT_AREA}px;
-          background: transparent;
-          border: none;
-        }
-        .projection-range::-moz-range-track {
-          height: ${HIT_AREA}px;
-          background: transparent;
-          border: none;
-        }
-        .projection-range::-webkit-slider-thumb {
-          -webkit-appearance: none;
-          appearance: none;
-          width: ${THUMB_SIZE}px;
-          height: ${THUMB_SIZE}px;
-          border-radius: 999px;
-          background: transparent;
-          border: none;
-          box-shadow: none;
-          outline: none;
-          margin-top: ${(HIT_AREA - THUMB_SIZE) / 2}px;
-          cursor: grab;
-        }
-        .projection-range::-moz-range-thumb {
-          width: ${THUMB_SIZE}px;
-          height: ${THUMB_SIZE}px;
-          border-radius: 999px;
-          background: transparent;
-          border: none;
-          box-shadow: none;
-          outline: none;
-          cursor: grab;
-        }
-        .projection-range:active {
-          cursor: grabbing;
-        }
-        .projection-range:active::-webkit-slider-thumb,
-        .projection-range:active::-moz-range-thumb {
-          cursor: grabbing;
-        }
-        .projection-range:focus {
-          outline: none;
-        }
-        .projection-range:focus-visible ~ .projection-range__handle {
-          outline: 2px solid #08090b;
-          outline-offset: 3px;
-        }
-      `}</style>
-    </div>
+      ) : (
+        <span className="pp-step-marker__num">{String(step).padStart(2, '0')}</span>
+      )}
+    </span>
   );
 }

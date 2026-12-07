@@ -1,27 +1,46 @@
 ---
 /**
- * ØVERR1DE Shred Planner — interactive SHRED-phase goal / timeframe explorer.
- * Homepage placement: after Method (SHRED. BUILD. REFINE.), before FAQ.
+ * ØVERR1DE Shred Calculator — interactive SHRED-phase goal / timeframe explorer.
+ * Shared on the homepage and `/shred-calculator` (single component source of truth).
  * Isolated preview remains at /preview/physique-projection (noindex).
- * Calculation methodology remains subject to final suitability review before launch framing.
  */
 import Container from '../ui/Container.astro';
 import PhysiqueProjectionTool from '../physique-projection/PhysiqueProjectionTool';
+
+interface Props {
+  /** `section` sits in the homepage flow; `page` is the dedicated tool route. */
+  variant?: 'section' | 'page';
+}
+
+const { variant = 'section' } = Astro.props;
+const isPage = variant === 'page';
 ---
 
-<!--
-  Mobile trial: full-width Obsidian seamless instrument.
-  Desktop: Ivory section + Obsidian results panel (unchanged).
-  FAQ follows as Ivory (mobile) / Obsidian (desktop).
--->
-<section
-  class="physique-projection-section bg-obsidian text-white lg:bg-ivory lg:text-obsidian"
-  aria-labelledby="physique-projection-heading"
-  id="physique-projection"
-  data-nav-surface="dark"
-  data-nav-surface-lg="light"
->
-  <Container class="pt-[clamp(2.75rem,6vw,4.5rem)] pb-[clamp(3rem,8vw,5.5rem)] lg:pt-[clamp(3.25rem,7.5vw,7.25rem)] lg:pb-[var(--section-y)]">
-    <PhysiqueProjectionTool client:visible />
-  </Container>
-</section>
+{
+  isPage ? (
+    <section
+      class="physique-projection-section flex min-h-svh flex-col bg-obsidian text-white"
+      aria-labelledby="physique-projection-heading"
+      id="shred-calculator"
+      data-nav-surface="dark"
+    >
+      <Container class="flex min-h-svh flex-1 flex-col pt-[calc(var(--header-height)+5rem)] pb-16 sm:pb-20 lg:pb-24">
+        <div class="flex flex-1 flex-col justify-start lg:justify-center">
+          <PhysiqueProjectionTool client:visible headingAs="h1" theme="standalone" />
+        </div>
+      </Container>
+    </section>
+  ) : (
+    <section
+      class="physique-projection-section bg-obsidian text-white lg:bg-ivory lg:text-obsidian"
+      aria-labelledby="physique-projection-heading"
+      id="physique-projection"
+      data-nav-surface="dark"
+      data-nav-surface-lg="light"
+    >
+      <Container class="pt-[clamp(2.75rem,6vw,4.5rem)] pb-[clamp(3rem,8vw,5.5rem)] lg:pt-[clamp(3.25rem,7.5vw,7.25rem)] lg:pb-[var(--section-y)]">
+        <PhysiqueProjectionTool client:visible headingAs="h2" theme="homepage" />
+      </Container>
+    </section>
+  )
+}

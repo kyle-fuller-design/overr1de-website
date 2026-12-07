@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   cmToFeetInches,
+  cmToNearestFeetInches,
   feetInchesToCm,
   formatHeightCm,
   formatWeightKg,
@@ -75,6 +76,26 @@ describe('height conversions', () => {
       expect(feetInchesToCm(feet, inches)).toBeCloseTo(cm, 8);
       expect(inches).toBeLessThan(12);
     }
+  });
+
+  it('keeps nearest-inch FT/IN display stable across repeated switches', () => {
+    for (const pair of [
+      { feet: 5, inches: 3 },
+      { feet: 6, inches: 0 },
+      { feet: 5, inches: 11 },
+      { feet: 4, inches: 7 },
+    ]) {
+      const cm = feetInchesToCm(pair.feet, pair.inches);
+      const once = cmToNearestFeetInches(cm);
+      expect(once).toEqual(pair);
+      const twice = cmToNearestFeetInches(feetInchesToCm(once.feet, once.inches));
+      expect(twice).toEqual(pair);
+    }
+  });
+
+  it('accepts zero inches as a stable imperial height', () => {
+    const cm = feetInchesToCm(6, 0);
+    expect(cmToNearestFeetInches(cm)).toEqual({ feet: 6, inches: 0 });
   });
 
   it('formats height units', () => {

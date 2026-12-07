@@ -1,3 +1,6 @@
 # Pre-launch: block indexing until explicit approval.
+# Sitemap is maintained for launch readiness; robots still disallow crawl.
 User-agent: *
 Disallow: /
+
+Sitemap: https://overr1de.com/sitemap.xml

@@ -18,6 +18,7 @@ export const teamNavEnabled = false;
 export const primaryNav: NavLink[] = [
   { label: 'Coaching', href: '/online-coaching' },
   { label: 'Results', href: '/results' },
+  { label: 'Shred Calculator', href: '/shred-calculator' },
   ...(teamNavEnabled ? [teamNavLink] : []),
 ];
 

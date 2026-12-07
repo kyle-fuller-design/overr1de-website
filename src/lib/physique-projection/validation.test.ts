@@ -6,7 +6,7 @@ import {
   minimumGoalWeightKg,
   targetBodyFatFloor,
   targetBodyFatSelectMin,
-  targetRequiresTimeframeAssessment,
+  targetRequiresPersonalAssessment,
 } from './validation';
 
 describe('goal weight floors', () => {
@@ -23,19 +23,19 @@ describe('sex-aware body-fat floors', () => {
     expect(targetBodyFatSelectMin('female')).toBe(12);
   });
 
-  it('keeps timeframe floors at 10% male and 16% female', () => {
+  it('keeps soft suitability advisory floors at 10% male and 16% female', () => {
     expect(targetBodyFatFloor('male')).toBe(10);
     expect(targetBodyFatFloor('female')).toBe(16);
   });
 
-  it('allows selectable-but-lean targets through suitability (timeframe assessed separately)', () => {
+  it('allows selectable-but-lean targets through hard suitability', () => {
     const maleLean = assessSuitability({
       mode: 'body_composition',
       isAdultConfirmed: true,
       sex: 'male',
       heightCm: 178,
       currentWeightKg: 90,
-      desiredLossKg: 0,
+      targetWeightKg: 0,
       currentBodyFatPct: 22,
       targetBodyFatPct: 8,
     });
@@ -47,7 +47,7 @@ describe('sex-aware body-fat floors', () => {
       sex: 'female',
       heightCm: 165,
       currentWeightKg: 70,
-      desiredLossKg: 0,
+      targetWeightKg: 0,
       currentBodyFatPct: 24,
       targetBodyFatPct: 12,
     });
@@ -61,16 +61,16 @@ describe('assessSuitability boundaries', () => {
     sex: 'male' as const,
     heightCm: 178,
     currentWeightKg: 90,
-    desiredLossKg: 8,
+    targetWeightKg: 82,
     currentBodyFatPct: 22,
     targetBodyFatPct: 15,
   };
 
-  it('flags timeframe assessment below sex-aware floors without blocking suitability', () => {
-    expect(targetRequiresTimeframeAssessment('male', 9)).toBe(true);
-    expect(targetRequiresTimeframeAssessment('male', 10)).toBe(false);
-    expect(targetRequiresTimeframeAssessment('female', 15)).toBe(true);
-    expect(targetRequiresTimeframeAssessment('female', 16)).toBe(false);
+  it('flags personal assessment advisories below soft floors without blocking suitability', () => {
+    expect(targetRequiresPersonalAssessment('male', 9)).toBe(true);
+    expect(targetRequiresPersonalAssessment('male', 10)).toBe(false);
+    expect(targetRequiresPersonalAssessment('female', 15)).toBe(true);
+    expect(targetRequiresPersonalAssessment('female', 16)).toBe(false);
   });
 
   it('allows current estimated body fat as low as 8%', () => {
@@ -132,7 +132,7 @@ describe('assessSuitability boundaries', () => {
     const result = assessSuitability({
       mode: 'weight_loss',
       ...base,
-      desiredLossKg: 0.5,
+      targetWeightKg: base.currentWeightKg - 0.5,
     });
     expect(result.ok).toBe(false);
     if (result.ok) return;

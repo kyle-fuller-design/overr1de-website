@@ -8,12 +8,15 @@ interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
+  /** When false, omit the site footer (e.g. immersive application flow). */
+  showFooter?: boolean;
 }
 
 const {
   title = `${site.name} — ${site.tagline}`,
   description = site.description,
   noindex = true,
+  showFooter = true,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, site.url).toString();
@@ -33,6 +36,11 @@ const canonical = new URL(Astro.url.pathname, site.url).toString();
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="en_GB" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
     <meta name="theme-color" content="#08090B" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -48,6 +56,6 @@ const canonical = new URL(Astro.url.pathname, site.url).toString();
     <main id="main">
       <slot />
     </main>
-    <SiteFooter />
+    {showFooter && <SiteFooter />}
   </body>
 </html>

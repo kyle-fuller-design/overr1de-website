@@ -6,14 +6,14 @@
  *
  * Single public timeframe engine for both By Weight and By Body Fat modes:
  * weekly reduction as % of **remaining** body weight (0.50% / 0.75% / 1.00%).
- * Exceptionally lean body-fat targets omit automated timeframes pending assessment.
+ * Soft suitability advisories for lean targets do not change rates or withhold weeks.
  */
 
 import {
   assessSuitability,
   minimumGoalWeightKg,
-  targetRequiresTimeframeAssessment,
-  TIMEFRAME_ASSESSMENT_COPY,
+  PERSONAL_ASSESSMENT_COPY,
+  targetRequiresPersonalAssessment,
   type GoalMode,
   type ProjectionInputs,
   type SuitabilityFailureCode,
@@ -75,13 +75,14 @@ export type BodyCompositionProjection = {
   projectedWeightKg: number;
   projectedFatMassKg: number;
   fatMassReductionKg: number;
+  /** Shared 0.5 / 0.75 / 1.0% remaining-weight scenarios. */
+  timeframe: TimeframeResult;
   /**
-   * Present for eligible automated projections at/above the sex-aware floor.
-   * Null when composition is illustrated but timeframe needs individual assessment.
+   * Soft suitability flag when target is below the advisory floor.
+   * Does not null the mathematical timeframe or change rates.
    */
-  timeframe: TimeframeResult | null;
-  requiresTimeframeAssessment: boolean;
-  timeframeAssessmentMessage: string | null;
+  requiresPersonalAssessment: boolean;
+  personalAssessmentMessage: string | null;
 };
 
 export type ProjectionSuccess = {
@@ -269,7 +270,8 @@ export function calculateProjection(inputs: ProjectionInputs): ProjectionResult 
   }
 
   if (inputs.mode === 'weight_loss') {
-    const goalWeightKg = inputs.currentWeightKg - inputs.desiredLossKg;
+    const goalWeightKg = inputs.targetWeightKg;
+    const totalReductionKg = inputs.currentWeightKg - goalWeightKg;
     const timeframe = calculateTimeframe(inputs.currentWeightKg, goalWeightKg);
 
     if (timeframe.maxWeeks <= 0 || timeframe.minWeeks >= MAX_WEEKS) {
@@ -287,7 +289,7 @@ export function calculateProjection(inputs: ProjectionInputs): ProjectionResult 
         mode: 'weight_loss',
         currentWeightKg: inputs.currentWeightKg,
         goalWeightKg,
-        totalReductionKg: inputs.desiredLossKg,
+        totalReductionKg,
         timeframe,
       },
     };
@@ -320,30 +322,10 @@ export function calculateProjection(inputs: ProjectionInputs): ProjectionResult 
 
   // Sex is guaranteed by assessSuitability in body-composition mode.
   const sex = inputs.sex!;
-  const needsTimeframeAssessment = targetRequiresTimeframeAssessment(
+  const needsPersonalAssessment = targetRequiresPersonalAssessment(
     sex,
     inputs.targetBodyFatPct,
   );
-
-  if (needsTimeframeAssessment) {
-    return {
-      ok: true,
-      projection: {
-        mode: 'body_composition',
-        currentWeightKg: inputs.currentWeightKg,
-        currentBodyFatPct: inputs.currentBodyFatPct,
-        targetBodyFatPct: inputs.targetBodyFatPct,
-        leanBodyMassKg: composition.leanBodyMassKg,
-        currentFatMassKg: composition.currentFatMassKg,
-        projectedWeightKg: composition.projectedWeightKg,
-        projectedFatMassKg: composition.projectedFatMassKg,
-        fatMassReductionKg: composition.fatMassReductionKg,
-        timeframe: null,
-        requiresTimeframeAssessment: true,
-        timeframeAssessmentMessage: TIMEFRAME_ASSESSMENT_COPY,
-      },
-    };
-  }
 
   const timeframe = calculateTimeframe(
     inputs.currentWeightKg,
@@ -372,8 +354,10 @@ export function calculateProjection(inputs: ProjectionInputs): ProjectionResult 
       projectedFatMassKg: composition.projectedFatMassKg,
       fatMassReductionKg: composition.fatMassReductionKg,
       timeframe,
-      requiresTimeframeAssessment: false,
-      timeframeAssessmentMessage: null,
+      requiresPersonalAssessment: needsPersonalAssessment,
+      personalAssessmentMessage: needsPersonalAssessment
+        ? PERSONAL_ASSESSMENT_COPY
+        : null,
     },
   };
 }

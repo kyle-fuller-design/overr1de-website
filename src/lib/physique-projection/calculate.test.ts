@@ -14,7 +14,12 @@ import {
   weeksToGoal,
   WEEKLY_RATES,
 } from './calculate';
-import { assessSuitability, LIMITS, minimumGoalWeightKg } from './validation';
+import {
+  assessSuitability,
+  LIMITS,
+  minimumGoalWeightKg,
+  PERSONAL_ASSESSMENT_COPY,
+} from './validation';
 
 const adultBase = {
   isAdultConfirmed: true,
@@ -198,7 +203,7 @@ describe('timeframe model (single remaining-weight engine)', () => {
       sex: null,
       heightCm: 185,
       currentWeightKg: 160,
-      desiredLossKg: 20,
+      targetWeightKg: 140,
       currentBodyFatPct: 30,
       targetBodyFatPct: 20,
     });
@@ -211,7 +216,7 @@ describe('calculateProjection', () => {
     const result = calculateProjection({
       mode: 'weight_loss',
       ...adultBase,
-      desiredLossKg: 10,
+      targetWeightKg: 80,
       currentBodyFatPct: 22,
       targetBodyFatPct: 15,
     });
@@ -228,7 +233,7 @@ describe('calculateProjection', () => {
     const result = calculateProjection({
       mode: 'body_composition',
       ...adultBase,
-      desiredLossKg: 0,
+      targetWeightKg: 0,
       currentBodyFatPct: 24,
       targetBodyFatPct: 14,
     });
@@ -238,25 +243,24 @@ describe('calculateProjection', () => {
     if (result.projection.mode !== 'body_composition') return;
     expect(result.projection.projectedWeightKg).toBeLessThan(adultBase.currentWeightKg);
     expect(result.projection.fatMassReductionKg).toBeGreaterThan(0);
-    expect(result.projection.requiresTimeframeAssessment).toBe(false);
-    expect(result.projection.timeframe).not.toBeNull();
+    expect(result.projection.requiresPersonalAssessment).toBe(false);
+    expect(result.projection.timeframe.maxWeeks).toBeGreaterThan(0);
   });
 
   it('keeps identical timeframes when both modes share the same start and goal', () => {
     const composition = projectedWeightFromBodyFat(90, 22, 15);
-    const loss = composition.fatMassReductionKg;
 
     const weightLoss = calculateProjection({
       mode: 'weight_loss',
       ...adultBase,
-      desiredLossKg: loss,
+      targetWeightKg: composition.projectedWeightKg,
       currentBodyFatPct: 22,
       targetBodyFatPct: 15,
     });
     const bodyComp = calculateProjection({
       mode: 'body_composition',
       ...adultBase,
-      desiredLossKg: 0,
+      targetWeightKg: adultBase.currentWeightKg,
       currentBodyFatPct: 22,
       targetBodyFatPct: 15,
     });
@@ -270,6 +274,10 @@ describe('calculateProjection', () => {
       bodyComp.projection.projectedWeightKg,
       6,
     );
+    expect(weightLoss.projection.totalReductionKg).toBeCloseTo(
+      bodyComp.projection.fatMassReductionKg,
+      6,
+    );
 
     // Direct engine check: same start/goal ⇒ same complete-week band.
     const shared = calculateTimeframe(
@@ -280,76 +288,87 @@ describe('calculateProjection', () => {
     expect(bodyComp.projection.timeframe).toEqual(shared);
   });
 
-  it('illustrates lean selectable targets without inventing an alternate timeframe engine', () => {
-    // Below male 10% / female 16% floors: composition maths only — no separate
-    // rate table or composition-only forecast series from the calculation engine.
-    const maleLean = calculateProjection({
-      mode: 'body_composition',
-      ...adultBase,
-      desiredLossKg: 0,
-      currentBodyFatPct: 22,
-      targetBodyFatPct: 8,
-    });
-    expect(maleLean.ok).toBe(true);
-    if (!maleLean.ok) return;
-    expect(maleLean.projection.mode).toBe('body_composition');
-    if (maleLean.projection.mode !== 'body_composition') return;
-    expect(maleLean.projection.projectedWeightKg).toBeLessThan(adultBase.currentWeightKg);
-    expect(maleLean.projection.leanBodyMassKg).toBeCloseTo(70.2, 6);
-    expect(maleLean.projection.timeframe).toBeNull();
-    expect(maleLean.projection.requiresTimeframeAssessment).toBe(true);
-    expect(maleLean.projection.timeframeAssessmentMessage).toBe(
-      'A personalised timeframe is required for this advanced physique goal.',
-    );
+  it('runs the shared rate engine across the full selectable male BF range', () => {
+    const targets = [8, 9, 10, 15, 20] as const;
+    for (const targetBodyFatPct of targets) {
+      const result = calculateProjection({
+        mode: 'body_composition',
+        ...adultBase,
+        targetWeightKg: 0,
+        currentBodyFatPct: 25,
+        targetBodyFatPct,
+      });
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect(result.projection.mode).toBe('body_composition');
+      if (result.projection.mode !== 'body_composition') return;
 
-    const femaleLean = calculateProjection({
-      mode: 'body_composition',
-      ...adultBase,
-      sex: 'female',
-      heightCm: 165,
-      currentWeightKg: 70,
-      desiredLossKg: 0,
-      currentBodyFatPct: 24,
-      targetBodyFatPct: 12,
-    });
-    expect(femaleLean.ok).toBe(true);
-    if (!femaleLean.ok) return;
-    expect(femaleLean.projection.mode).toBe('body_composition');
-    if (femaleLean.projection.mode !== 'body_composition') return;
-    expect(femaleLean.projection.projectedWeightKg).toBeLessThan(70);
-    expect(femaleLean.projection.timeframe).toBeNull();
-    expect(femaleLean.projection.requiresTimeframeAssessment).toBe(true);
+      const expected = calculateTimeframe(
+        adultBase.currentWeightKg,
+        result.projection.projectedWeightKg,
+      );
+      expect(result.projection.timeframe).toEqual(expected);
+      expect(result.projection.requiresPersonalAssessment).toBe(targetBodyFatPct < 10);
+      if (targetBodyFatPct < 10) {
+        expect(result.projection.personalAssessmentMessage).toBe(PERSONAL_ASSESSMENT_COPY);
+      } else {
+        expect(result.projection.personalAssessmentMessage).toBeNull();
+      }
+
+      // Same start/goal via By Weight must match — one engine.
+      const viaWeight = calculateProjection({
+        mode: 'weight_loss',
+        ...adultBase,
+        targetWeightKg: result.projection.projectedWeightKg,
+        currentBodyFatPct: 25,
+        targetBodyFatPct,
+      });
+      expect(viaWeight.ok).toBe(true);
+      if (!viaWeight.ok) return;
+      expect(viaWeight.projection.timeframe).toEqual(result.projection.timeframe);
+    }
   });
 
-  it('keeps automated timeframe at the sex-aware floor', () => {
-    const maleAtFloor = calculateProjection({
-      mode: 'body_composition',
-      ...adultBase,
-      desiredLossKg: 0,
-      currentBodyFatPct: 22,
-      targetBodyFatPct: 10,
-    });
-    expect(maleAtFloor.ok).toBe(true);
-    if (!maleAtFloor.ok) return;
-    if (maleAtFloor.projection.mode !== 'body_composition') return;
-    expect(maleAtFloor.projection.requiresTimeframeAssessment).toBe(false);
-    expect(maleAtFloor.projection.timeframe).not.toBeNull();
-
-    const femaleAtFloor = calculateProjection({
-      mode: 'body_composition',
-      ...adultBase,
-      sex: 'female',
+  it('runs the shared rate engine across the full selectable female BF range', () => {
+    const femaleBase = {
+      isAdultConfirmed: true,
+      sex: 'female' as const,
       heightCm: 165,
       currentWeightKg: 70,
-      desiredLossKg: 0,
-      currentBodyFatPct: 24,
-      targetBodyFatPct: 16,
-    });
-    expect(femaleAtFloor.ok).toBe(true);
-    if (!femaleAtFloor.ok) return;
-    if (femaleAtFloor.projection.mode !== 'body_composition') return;
-    expect(femaleAtFloor.projection.requiresTimeframeAssessment).toBe(false);
-    expect(femaleAtFloor.projection.timeframe).not.toBeNull();
+    };
+    const targets = [12, 13, 14, 15, 16, 20] as const;
+    for (const targetBodyFatPct of targets) {
+      const result = calculateProjection({
+        mode: 'body_composition',
+        ...femaleBase,
+        targetWeightKg: 0,
+        currentBodyFatPct: 28,
+        targetBodyFatPct,
+      });
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect(result.projection.mode).toBe('body_composition');
+      if (result.projection.mode !== 'body_composition') return;
+
+      const expected = calculateTimeframe(
+        femaleBase.currentWeightKg,
+        result.projection.projectedWeightKg,
+      );
+      expect(result.projection.timeframe).toEqual(expected);
+      expect(result.projection.requiresPersonalAssessment).toBe(targetBodyFatPct < 16);
+
+      const viaWeight = calculateProjection({
+        mode: 'weight_loss',
+        ...femaleBase,
+        sex: null,
+        targetWeightKg: result.projection.projectedWeightKg,
+        currentBodyFatPct: 28,
+        targetBodyFatPct,
+      });
+      expect(viaWeight.ok).toBe(true);
+      if (!viaWeight.ok) return;
+      expect(viaWeight.projection.timeframe).toEqual(result.projection.timeframe);
+    }
   });
 
   it('blocks when adult confirmation is missing', () => {
@@ -357,7 +376,7 @@ describe('calculateProjection', () => {
       mode: 'weight_loss',
       ...adultBase,
       isAdultConfirmed: false,
-      desiredLossKg: 8,
+      targetWeightKg: 82,
       currentBodyFatPct: 20,
       targetBodyFatPct: 15,
     });
@@ -371,7 +390,7 @@ describe('calculateProjection', () => {
       mode: 'body_composition',
       ...adultBase,
       sex: null,
-      desiredLossKg: 0,
+      targetWeightKg: 0,
       currentBodyFatPct: 22,
       targetBodyFatPct: 15,
     });
@@ -384,15 +403,17 @@ describe('calculateProjection', () => {
     const heightCm = 178;
     const currentWeightKg = 70;
     const floor = minimumGoalWeightKg(heightCm);
-    const loss = currentWeightKg - (floor - 4);
-    expect(loss).toBeLessThan(currentWeightKg * LIMITS.maxLossFraction);
+    const targetWeightKg = floor - 4;
+    expect(currentWeightKg - targetWeightKg).toBeLessThan(
+      currentWeightKg * LIMITS.maxLossFraction,
+    );
     const result = calculateProjection({
       mode: 'weight_loss',
       isAdultConfirmed: true,
       sex: null,
       heightCm,
       currentWeightKg,
-      desiredLossKg: loss,
+      targetWeightKg,
       currentBodyFatPct: 20,
       targetBodyFatPct: 12,
     });
@@ -405,7 +426,7 @@ describe('calculateProjection', () => {
     const result = calculateProjection({
       mode: 'weight_loss',
       ...adultBase,
-      desiredLossKg: adultBase.currentWeightKg * 0.4,
+      targetWeightKg: adultBase.currentWeightKg * 0.6,
       currentBodyFatPct: 20,
       targetBodyFatPct: 12,
     });
@@ -418,7 +439,7 @@ describe('calculateProjection', () => {
     const result = calculateProjection({
       mode: 'body_composition',
       ...adultBase,
-      desiredLossKg: 0,
+      targetWeightKg: 0,
       currentBodyFatPct: 18,
       targetBodyFatPct: 20,
     });
@@ -431,7 +452,7 @@ describe('calculateProjection', () => {
     const result = calculateProjection({
       mode: 'body_composition',
       ...adultBase,
-      desiredLossKg: 0,
+      targetWeightKg: 0,
       currentBodyFatPct: 22,
       targetBodyFatPct: 7,
     });
@@ -447,7 +468,7 @@ describe('calculateProjection', () => {
       sex: 'male',
       heightCm: 178,
       currentWeightKg: 85,
-      desiredLossKg: 0,
+      targetWeightKg: 0,
       currentBodyFatPct: 40,
       targetBodyFatPct: 10,
     });
@@ -461,7 +482,7 @@ describe('calculateProjection', () => {
       mode: 'weight_loss',
       ...adultBase,
       currentWeightKg: Number.NaN,
-      desiredLossKg: 5,
+      targetWeightKg: 80,
       currentBodyFatPct: 20,
       targetBodyFatPct: 15,
     });

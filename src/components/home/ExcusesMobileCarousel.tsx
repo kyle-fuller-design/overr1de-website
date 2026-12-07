@@ -356,20 +356,17 @@ export default function ExcusesMobileCarousel({ items, reduceMotion }: Props) {
           >
             {items.map((item, i) => {
               const isActive = i === index;
+              const isClock = item.visual === 'clock';
               return (
                 <div
                   key={item.id}
-                  className="excuses-mobile-slide flex w-full shrink-0 flex-col"
+                  className="excuses-mobile-slide flex min-h-[26.75rem] w-full shrink-0 flex-col sm:min-h-[29.5rem]"
                   role="group"
                   aria-roledescription="slide"
                   aria-label={`${item.number}: ${item.excuse}`}
                   aria-hidden={!isActive}
                 >
-                  <p className="text-center font-body text-[0.6875rem] font-medium tracking-[0.16em] text-white/40 tabular-nums uppercase">
-                    {String(i + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
-                  </p>
-
-                  <div className="excuses-mobile-bubble-wrap mx-auto mt-3 flex w-full max-w-[22rem] justify-center px-2">
+                  <div className="excuses-mobile-bubble-wrap mx-auto flex w-full max-w-[22rem] justify-center px-2">
                     <div className="excuses-mobile-bubble relative max-w-[20rem]">
                       <p className="excuses-mobile-quote text-center font-functional text-[1.375rem] leading-snug font-semibold text-balance text-white sm:text-[1.5rem]">
                         “{item.excuse}”
@@ -378,7 +375,13 @@ export default function ExcusesMobileCarousel({ items, reduceMotion }: Props) {
                     </div>
                   </div>
 
-                  <div className="excuses-mobile-visual mt-4 min-h-[17rem] sm:mt-5 sm:min-h-[19.5rem]">
+                  <div
+                    className={`excuses-mobile-visual mt-5 sm:mt-6 ${
+                      isClock
+                        ? 'flex min-h-0 flex-1 flex-col'
+                        : 'min-h-[17rem] sm:min-h-[19.5rem]'
+                    }`}
+                  >
                     <ExcuseVisual
                       visual={item.visual}
                       playKey={
@@ -388,12 +391,12 @@ export default function ExcusesMobileCarousel({ items, reduceMotion }: Props) {
                     />
                   </div>
 
-                  {item.visual !== 'clock' ? (
-                    <div className="excuses-mobile-solution mt-2 min-h-[4.5rem] text-center sm:mt-2.5 sm:min-h-[4.75rem]">
+                  {!isClock ? (
+                    <div className="excuses-mobile-solution mt-auto min-h-[4.75rem] pt-4 text-center sm:min-h-[5rem] sm:pt-5">
                       <h3 className="font-display text-[1.0625rem] leading-none tracking-[-0.02em] text-white uppercase sm:text-[1.125rem]">
                         {item.headline}
                       </h3>
-                      <p className="mx-auto mt-2 max-w-[20rem] font-body text-[0.9375rem] leading-[1.55] text-white/55">
+                      <p className="mx-auto mt-2.5 max-w-[20rem] font-body text-[0.9375rem] leading-[1.55] text-white/55">
                         {item.support}
                       </p>
                     </div>
@@ -404,10 +407,10 @@ export default function ExcusesMobileCarousel({ items, reduceMotion }: Props) {
           </div>
         </div>
 
-        <div className="mt-5 flex items-center justify-between gap-4 sm:mt-6">
+        <div className="excuses-mobile-controls mt-5 flex items-center justify-center gap-3 sm:mt-6">
           <button
             type="button"
-            className="excuse-mobile-nav inline-flex size-11 items-center justify-center border border-white/15 text-white transition-colors duration-200 hover:border-white/35 hover:text-ice focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ice disabled:opacity-30"
+            className="excuse-mobile-nav inline-flex size-11 shrink-0 items-center justify-center text-white/70 transition-colors duration-200 hover:text-ice focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ice disabled:opacity-30"
             aria-label="Previous roadblock"
             disabled={index === 0}
             onClick={() => goTo(index - 1)}
@@ -423,7 +426,11 @@ export default function ExcusesMobileCarousel({ items, reduceMotion }: Props) {
             </svg>
           </button>
 
-          <div className="flex items-center gap-2" role="tablist" aria-label="Slide pagination">
+          <div
+            className="excuses-mobile-pagination flex items-center justify-center gap-1.5"
+            role="tablist"
+            aria-label="Slide pagination"
+          >
             {items.map((item, i) => {
               const selected = i === index;
               return (
@@ -433,18 +440,23 @@ export default function ExcusesMobileCarousel({ items, reduceMotion }: Props) {
                   role="tab"
                   aria-selected={selected}
                   aria-label={`Show roadblock ${item.number}`}
-                  className={`h-1.5 rounded-full transition-[width,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    selected ? 'w-6 bg-ice' : 'w-1.5 bg-white/25 hover:bg-white/45'
-                  }`}
+                  className="excuse-mobile-page inline-flex h-11 w-8 items-center justify-center"
                   onClick={() => goTo(i)}
-                />
+                >
+                  <span
+                    className={`block h-[3px] w-6 rounded-[1px] transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      selected ? 'bg-ice' : 'bg-[#3a3c40]'
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
               );
             })}
           </div>
 
           <button
             type="button"
-            className="excuse-mobile-nav inline-flex size-11 items-center justify-center border border-white/15 text-white transition-colors duration-200 hover:border-white/35 hover:text-ice focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ice disabled:opacity-30"
+            className="excuse-mobile-nav inline-flex size-11 shrink-0 items-center justify-center text-white/70 transition-colors duration-200 hover:text-ice focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ice disabled:opacity-30"
             aria-label="Next roadblock"
             disabled={index === count - 1}
             onClick={() => goTo(index + 1)}
@@ -461,35 +473,13 @@ export default function ExcusesMobileCarousel({ items, reduceMotion }: Props) {
           </button>
         </div>
 
-        <p className="mt-4 text-center font-body text-[0.6875rem] font-medium tracking-[0.2em] text-white/40 uppercase sm:mt-5 sm:text-[0.75rem]">
+        <p className="mt-4 text-center font-body text-[0.6875rem] font-medium tracking-[0.2em] text-white/55 uppercase sm:mt-5 sm:text-[0.75rem]">
           Swipe your excuses away.
         </p>
 
         <p className="sr-only" aria-live="polite">
           {slideLabel}. {active.excuse}
         </p>
-      </div>
-
-      <div className="mt-6 sm:mt-7">
-        <a
-          href="/apply"
-          className="group btn-ice-fill inline-flex w-full items-center justify-center gap-3 rounded-sm bg-ice px-7 py-3.5 font-body text-[0.8125rem] font-semibold tracking-[0.04em] text-obsidian uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ice"
-        >
-          <span className="btn-ice-fill__label inline-flex items-center gap-3">
-            Start your transformation
-            <span className="btn-arrow" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <path
-                  d="M3 8h10M9 4l4 4-4 4"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="square"
-                  strokeLinejoin="miter"
-                />
-              </svg>
-            </span>
-          </span>
-        </a>
       </div>
 
       <style>{`
@@ -534,10 +524,19 @@ export default function ExcusesMobileCarousel({ items, reduceMotion }: Props) {
         }
 
         .excuses-mobile-visual .excuse-schedule-stage {
-          min-height: 22rem !important;
-          justify-content: center;
-          padding-top: 0.5rem !important;
-          padding-bottom: 0.5rem !important;
+          flex: 1 1 auto;
+          min-height: 0 !important;
+          height: 100% !important;
+          justify-content: flex-start !important;
+          padding-top: 0.35rem !important;
+          padding-bottom: 0.25rem !important;
+        }
+
+        /* Inner stack fills the stage so copy can sit on the slide baseline. */
+        .excuses-mobile-visual .excuse-schedule-stage > div:first-child {
+          flex: 1 1 auto;
+          width: 100%;
+          max-width: 22rem;
         }
 
         .excuses-mobile-visual .excuse-schedule-week {
@@ -549,7 +548,7 @@ export default function ExcusesMobileCarousel({ items, reduceMotion }: Props) {
         }
 
         .excuses-mobile-visual .excuse-schedule-legend {
-          margin-top: 0.625rem;
+          margin-top: 0.75rem;
         }
 
         .excuses-mobile-visual .excuse-schedule-selector {
@@ -557,8 +556,10 @@ export default function ExcusesMobileCarousel({ items, reduceMotion }: Props) {
         }
 
         .excuses-mobile-visual .excuse-schedule-copy {
-          margin-top: 1rem;
+          margin-top: auto !important;
+          padding-top: 1.25rem;
         }
+
 
         .excuses-mobile-visual .excuse-habit-legend {
           margin-top: 0.75rem;
