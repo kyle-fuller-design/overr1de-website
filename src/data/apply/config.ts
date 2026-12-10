@@ -27,5 +27,5 @@ export const applyConfig = {
    * visitors are not told their application was received for review.
    * Set true only when flipping the Function to live CRM intake.
    */
-  intakeLive: false,
+  intakeLive: true,
 } as const;
