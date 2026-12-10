@@ -1,4 +1,5 @@
 import type { ApplicationSubmissionPayload } from '../../src/data/apply/types.ts';
+import type { IdentityReviewFlag } from './identityResolve.ts';
 import { fieldIdByPayloadPath } from './verifiedFieldMapping.ts';
 import {
   challengeLabelById,
@@ -24,9 +25,22 @@ export type MapCustomFieldsOptions = {
    * Contact Changed notification workflows. Default true for mapping tests.
    */
   includeSubmittedAt?: boolean;
+  /**
+   * Identity-resolution flags for this submission (drives Identity Review).
+   * Defaults to None when omitted.
+   */
+  reviewFlags?: readonly IdentityReviewFlag[];
 };
 
 const CLEAR = '';
+
+export function identityReviewLabel(
+  reviewFlags: readonly IdentityReviewFlag[] = [],
+): 'None' | 'Identity Conflict' | 'Identifier Deferred' {
+  if (reviewFlags.includes('identity_conflict')) return 'Identity Conflict';
+  if (reviewFlags.includes('identifier_deferred')) return 'Identifier Deferred';
+  return 'None';
+}
 
 /** Single-field payload for the final post-success Submitted At write. */
 export function submittedAtCustomField(
@@ -41,6 +55,7 @@ export function submittedAtCustomField(
 /**
  * Builds the Coaching Application custom-field set for a contact upsert.
  * Includes all answer fields so obsolete conditionals are cleared on resubmit.
+ * Always includes Submitted Phone (application-faithful) and Identity Review.
  * Submitted At is optional — omit it until CRM success (see notification plan).
  */
 export function mapPayloadToCustomFields(
@@ -61,6 +76,14 @@ export function mapPayloadToCustomFields(
     motivation.includes('bodybuilding') && typeof competitionPrep === 'boolean';
 
   const fields: GhlCustomFieldValue[] = [
+    {
+      id: fieldIdByPayloadPath('personal.phone'),
+      fieldValue: payload.personal.phone,
+    },
+    {
+      id: fieldIdByPayloadPath('identity.reviewStatus'),
+      fieldValue: identityReviewLabel(options.reviewFlags),
+    },
     {
       id: fieldIdByPayloadPath('personal.age'),
       fieldValue: payload.personal.age,

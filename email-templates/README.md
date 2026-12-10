@@ -84,9 +84,11 @@ Standard contact fields:
 
 #### All 24 registered custom fields
 
-**Coaching Application (18)** — `server/ghl/verifiedFieldMapping.ts`:
+**Coaching Application (20)** — `server/ghl/verifiedFieldMapping.ts`:
 
 ```text
+{{contact.overr1de_submitted_phone}}
+{{contact.overr1de_identity_review}}
 {{contact.overr1de_age}}
 {{contact.overr1de_location}}
 {{contact.overr1de_goal}}

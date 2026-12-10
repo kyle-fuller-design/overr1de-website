@@ -1,5 +1,8 @@
 import type { ApplicationSubmissionPayload } from '../../src/data/apply/types.ts';
 import {
+  recordApplicationSubmissionSnapshot,
+} from './applicationSubmissionStore.ts';
+import {
   GhlApiError,
   GhlClient,
   type GhlContactSummary,
@@ -12,10 +15,10 @@ import {
   resolveIdentityPlan,
   type IdentityContact,
   type IdentityPlan,
+  type IdentityReviewFlag,
 } from './identityResolve.ts';
 import {
   mapPayloadToCustomFields,
-  submittedAtCustomField,
 } from './mapPayloadToCustomFields.ts';
 import {
   buildMarketingConsentCustomFields,
@@ -106,24 +109,55 @@ function reviewTagsFor(flags: string[]): string[] {
   return tags;
 }
 
-async function writeSubmittedAt(
-  client: GhlClient,
-  contactId: string,
-  submittedAt: string,
-): Promise<void> {
-  await client.updateContact(contactId, {
-    customFields: [submittedAtCustomField(submittedAt)],
+/** Non-sensitive identity-resolution log (no emails/phones/tokens). */
+function logIdentityResolution(input: {
+  strategy: IdentityPlan['strategy'];
+  writePhone: boolean;
+  writeEmail: boolean;
+  reviewFlags: readonly IdentityReviewFlag[];
+  emailMatched: boolean;
+  phoneMatched: boolean;
+  sameContact: boolean;
+}): void {
+  console.info('[ghl-identity]', {
+    strategy: input.strategy,
+    writePhone: input.writePhone,
+    writeEmail: input.writeEmail,
+    reviewFlags: [...input.reviewFlags],
+    emailMatched: input.emailMatched,
+    phoneMatched: input.phoneMatched,
+    sameContact: input.sameContact,
   });
 }
 
 /**
- * Recovery path: CRM already succeeded but the final Submitted At write did not.
- * Does not re-run contact/opportunity creation.
+ * Final notification write: full application field set + Submitted At in one
+ * update so concurrent submissions cannot leave the Contact Changed trigger
+ * reading a mix of two applications' answers.
+ */
+async function writeNotificationCustomFields(
+  client: GhlClient,
+  contactId: string,
+  payload: ApplicationSubmissionPayload,
+  reviewFlags: readonly IdentityReviewFlag[],
+): Promise<void> {
+  await client.updateContact(contactId, {
+    customFields: mapPayloadToCustomFields(payload, {
+      includeSubmittedAt: true,
+      reviewFlags,
+    }),
+  });
+}
+
+/**
+ * Recovery path: CRM already succeeded but the final notification field write did not.
+ * Re-writes the full application field set + Submitted At (not Submitted At alone).
  */
 export async function finalizeSubmittedAtOnly(
   env: GhlSubmissionEnv,
   contactId: string,
-  submittedAt: string,
+  payload: ApplicationSubmissionPayload,
+  reviewFlags: readonly IdentityReviewFlag[] = [],
 ): Promise<CrmSubmitResult> {
   if (env.submissionMode === 'dry-run') {
     return {
@@ -133,7 +167,7 @@ export async function finalizeSubmittedAtOnly(
       opportunityId: null,
       opportunityCreated: false,
       contactCreated: false,
-      reviewFlags: [],
+      reviewFlags: [...reviewFlags],
       identityStrategy: 'update',
       submittedAtWritten: true,
     };
@@ -148,7 +182,7 @@ export async function finalizeSubmittedAtOnly(
 
   const client = new GhlClient(env, { allowWrites: true });
   try {
-    await writeSubmittedAt(client, contactId, submittedAt);
+    await writeNotificationCustomFields(client, contactId, payload, reviewFlags);
     return {
       ok: true,
       mode: 'live',
@@ -156,7 +190,7 @@ export async function finalizeSubmittedAtOnly(
       opportunityId: null,
       opportunityCreated: false,
       contactCreated: false,
-      reviewFlags: [],
+      reviewFlags: [...reviewFlags],
       identityStrategy: 'update',
       submittedAtWritten: true,
     };
@@ -198,12 +232,13 @@ function expectPhoneOnContact(identity: IdentityPlan): boolean {
 export type SubmitApplicationOptions = {
   /**
    * Called after contact + opportunity + tags succeed and before the final
-   * Submitted At write. Use to durably checkpoint idempotency so a crash can
+   * notification field write. Use to durably checkpoint idempotency so a crash can
    * resume with finalizeSubmittedAtOnly instead of re-running CRM creates.
    */
   onCrmReady?: (ids: {
     contactId: string;
     opportunityId: string | null;
+    reviewFlags: IdentityReviewFlag[];
   }) => Promise<void>;
 };
 
@@ -214,6 +249,8 @@ export type SubmitApplicationOptions = {
  *
  * Submitted At is written only after contact + opportunity + tags succeed so
  * HighLevel Contact Changed workflows cannot fire on partial updates.
+ * The final write includes the full application field set (incl. Submitted Phone)
+ * so notifications always reflect this submission.
  */
 export async function submitApplicationToGhl(
   env: GhlSubmissionEnv,
@@ -236,8 +273,6 @@ export async function submitApplicationToGhl(
     };
   }
 
-  // Omit Submitted At from the first write — finalised after opportunity success.
-  const customFields = mapPayloadToCustomFields(payload, { includeSubmittedAt: false });
   const name = fullName(payload);
 
   if (env.submissionMode === 'dry-run') {
@@ -263,6 +298,7 @@ export async function submitApplicationToGhl(
     | 'opportunity-search'
     | 'opportunity-create'
     | 'opportunity-update'
+    | 'submission-snapshot'
     | 'marketing-consent'
     | 'submitted-at' = 'identity-lookup';
 
@@ -275,6 +311,24 @@ export async function submitApplicationToGhl(
       phone: payload.personal.phone,
       emailMatch,
       phoneMatch,
+    });
+
+    logIdentityResolution({
+      strategy: identity.strategy,
+      writePhone: identity.writePhone,
+      writeEmail: identity.writeEmail,
+      reviewFlags: identity.reviewFlags,
+      emailMatched: Boolean(emailMatch),
+      phoneMatched: Boolean(phoneMatch),
+      sameContact: Boolean(
+        emailMatch && phoneMatch && emailMatch.id === phoneMatch.id,
+      ),
+    });
+
+    // Omit Submitted At from the first write — finalised after opportunity success.
+    const customFields = mapPayloadToCustomFields(payload, {
+      includeSubmittedAt: false,
+      reviewFlags: identity.reviewFlags,
     });
 
     step = 'contact-write';
@@ -386,6 +440,7 @@ export async function submitApplicationToGhl(
     const reviewFlags = Array.from(
       new Set([...identity.reviewFlags, ...opportunityPlan.reviewFlags]),
     );
+    const identityFlags = identity.reviewFlags;
 
     step = 'contact-tags';
     const tags = reviewTagsFor(reviewFlags);
@@ -440,8 +495,27 @@ export async function submitApplicationToGhl(
       }
     }
 
+    // Durable snapshot before notification write — survives concurrent overwrites.
+    step = 'submission-snapshot';
+    await recordApplicationSubmissionSnapshot({
+      submittedAt: payload.submittedAt,
+      email: payload.personal.email,
+      phone: payload.personal.phone,
+      contactId,
+      opportunityId,
+      identityStrategy: identity.strategy,
+      writePhone: identity.writePhone,
+      reviewFlags: identityFlags,
+      payload,
+      recordedAt: new Date().toISOString(),
+    });
+
     if (options.onCrmReady) {
-      await options.onCrmReady({ contactId, opportunityId });
+      await options.onCrmReady({
+        contactId,
+        opportunityId,
+        reviewFlags: identityFlags,
+      });
     }
 
     // Marketing consent — bound to submitted email only; never clears DND / resubscribes.
@@ -468,10 +542,10 @@ export async function submitApplicationToGhl(
       await client.updateContact(contactId, { customFields: marketingFields });
     }
 
-    // Final notification signal — only after contact, opportunity, and tags succeeded.
+    // Final notification signal — full application answers + Submitted At together.
     // Transactional application emails are independent of marketingConsent.emailOptIn.
     step = 'submitted-at';
-    await writeSubmittedAt(client, contactId, payload.submittedAt);
+    await writeNotificationCustomFields(client, contactId, payload, identityFlags);
 
     return {
       ok: true,

@@ -195,7 +195,7 @@ export async function buildMarketingConsentFieldSetupPlan(
   }
 
   const notes: string[] = [
-    'Coaching Application fields (18) and legacy fields are never modified or deleted by this script.',
+    'Coaching Application fields (20) and legacy fields are never modified or deleted by this script.',
     'Idempotency matches on contact.{fieldKey} first, then exact name inside the Marketing Consent folder.',
     'Live writes require GHL_ALLOW_WRITES=YES and --apply after dry-run approval.',
   ];

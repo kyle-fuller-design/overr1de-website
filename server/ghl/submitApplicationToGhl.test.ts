@@ -54,6 +54,13 @@ vi.mock('./client.ts', () => {
 import { phonesMatch, submitApplicationToGhl } from './submitApplicationToGhl.ts';
 import * as clientModule from './client.ts';
 import {
+  getApplicationSubmissionSnapshot,
+  resetApplicationSubmissionState,
+  setApplicationSubmissionStoreForTests,
+  type ApplicationSubmissionSnapshot,
+  type ApplicationSubmissionStore,
+} from './applicationSubmissionStore.ts';
+import {
   listMarketingConsentHistory,
   MARKETING_CONSENT_FIELD_IDS,
   resetConsentAuditState,
@@ -125,6 +132,8 @@ const payload: ApplicationSubmissionPayload = {
 };
 
 const submittedAtFieldId = fieldIdByPayloadPath('submittedAt');
+const submittedPhoneFieldId = fieldIdByPayloadPath('personal.phone');
+const identityReviewFieldId = fieldIdByPayloadPath('identity.reviewStatus');
 
 function noMatches() {
   mocks.getDuplicateContact.mockResolvedValue({ contact: null });
@@ -136,9 +145,32 @@ function customFieldIds(arg: Record<string, unknown> | undefined): string[] {
   return (fields ?? []).map((f) => f.id);
 }
 
+function customFieldValue(
+  arg: Record<string, unknown> | undefined,
+  fieldId: string,
+): string | number | string[] | undefined {
+  const fields = arg?.customFields as Array<{ id: string; fieldValue: string | number | string[] }> | undefined;
+  return fields?.find((f) => f.id === fieldId)?.fieldValue;
+}
+
+function memorySnapshotStore() {
+  const map = new Map<string, ApplicationSubmissionSnapshot>();
+  const store: ApplicationSubmissionStore = {
+    async put(snapshot) {
+      map.set(`${snapshot.email}|${snapshot.submittedAt}`, snapshot);
+    },
+    async get(email, submittedAt) {
+      return map.get(`${email}|${submittedAt}`) ?? null;
+    },
+  };
+  setApplicationSubmissionStoreForTests(store);
+  return map;
+}
+
 afterEach(() => {
   vi.clearAllMocks();
   resetConsentAuditState();
+  resetApplicationSubmissionState();
 });
 
 function memoryConsentStore() {
@@ -166,6 +198,7 @@ describe('submitApplicationToGhl', () => {
   });
 
   it('creates contact + opportunity for a new applicant and writes Submitted At last', async () => {
+    memorySnapshotStore();
     noMatches();
     mocks.upsertContact.mockResolvedValue({
       new: true,
@@ -199,8 +232,12 @@ describe('submitApplicationToGhl', () => {
 
     const upsertFields = customFieldIds(mocks.upsertContact.mock.calls[0]?.[0]);
     expect(upsertFields).not.toContain(submittedAtFieldId);
+    expect(upsertFields).toContain(submittedPhoneFieldId);
+    expect(customFieldValue(mocks.upsertContact.mock.calls[0]?.[0], submittedPhoneFieldId)).toBe(
+      '+447700900123',
+    );
 
-    // Consent fields then Submitted At — transactional notify still last.
+    // Consent fields then full notification write — transactional notify still last.
     expect(mocks.updateContact).toHaveBeenCalledTimes(2);
     const consentWrite = mocks.updateContact.mock.calls[0]?.[1] as {
       customFields: Array<{ id: string; fieldValue: string }>;
@@ -227,12 +264,18 @@ describe('submitApplicationToGhl', () => {
       ),
     ).toBeUndefined();
 
-    expect(mocks.updateContact).toHaveBeenLastCalledWith(
-      'contact_1',
-      expect.objectContaining({
-        customFields: [{ id: submittedAtFieldId, fieldValue: payload.submittedAt }],
-      }),
+    const finalWrite = mocks.updateContact.mock.calls.at(-1)?.[1] as Record<string, unknown>;
+    expect(customFieldIds(finalWrite)).toContain(submittedAtFieldId);
+    expect(customFieldIds(finalWrite)).toContain(submittedPhoneFieldId);
+    expect(customFieldValue(finalWrite, submittedAtFieldId)).toBe(payload.submittedAt);
+    expect(customFieldValue(finalWrite, identityReviewFieldId)).toBe('None');
+
+    const snapshot = await getApplicationSubmissionSnapshot(
+      payload.personal.email,
+      payload.submittedAt,
     );
+    expect(snapshot?.phone).toBe('+447700900123');
+    expect(snapshot?.payload.coaching.goal).toBe('lose_fat');
   });
 
   it('does not write Submitted At or consent audit when opportunity creation fails', async () => {
@@ -263,6 +306,7 @@ describe('submitApplicationToGhl', () => {
   });
 
   it('accepts split-identity applications on the email contact without merging or attaching phone', async () => {
+    memorySnapshotStore();
     mocks.getDuplicateContact.mockImplementation(async (params: { email?: string; phone?: string }) => {
       if (params.email) {
         return {
@@ -308,6 +352,9 @@ describe('submitApplicationToGhl', () => {
     expect(answerWrite.additionalPhones).toBeUndefined();
     expect(answerWrite.additionalEmails).toBeUndefined();
     expect(customFieldIds(answerWrite)).not.toContain(submittedAtFieldId);
+    // Submitted Phone custom field always stores what the applicant typed.
+    expect(customFieldValue(answerWrite, submittedPhoneFieldId)).toBe('+447700900123');
+    expect(customFieldValue(answerWrite, identityReviewFieldId)).toBe('Identity Conflict');
 
     expect(mocks.addContactTags).toHaveBeenCalledWith('contact_A', [
       REVIEW_TAGS.identityReview,
@@ -315,9 +362,9 @@ describe('submitApplicationToGhl', () => {
     expect(JSON.stringify(mocks.updateContact.mock.calls)).not.toMatch(/other@example\.com|contact_B/);
 
     const finalWrite = mocks.updateContact.mock.calls.at(-1)?.[1] as Record<string, unknown>;
-    expect(finalWrite.customFields).toEqual([
-      { id: submittedAtFieldId, fieldValue: payload.submittedAt },
-    ]);
+    expect(customFieldValue(finalWrite, submittedAtFieldId)).toBe(payload.submittedAt);
+    expect(customFieldValue(finalWrite, submittedPhoneFieldId)).toBe('+447700900123');
+    expect(customFieldValue(finalWrite, identityReviewFieldId)).toBe('Identity Conflict');
   });
 
   it('creates a submitted-email contact without phone on phone-only identity conflict', async () => {
@@ -427,6 +474,7 @@ describe('submitApplicationToGhl', () => {
   });
 
   it('reuses an open opportunity and does not create a duplicate', async () => {
+    memorySnapshotStore();
     noMatches();
     mocks.getDuplicateContact.mockResolvedValue({
       contact: {
@@ -461,12 +509,91 @@ describe('submitApplicationToGhl', () => {
     expect(result.opportunityId).toBe('opp_open');
     expect(mocks.createOpportunity).not.toHaveBeenCalled();
     expect(mocks.updateOpportunity).not.toHaveBeenCalled();
-    expect(mocks.updateContact).toHaveBeenCalledWith(
-      'contact_1',
-      expect.objectContaining({
-        customFields: [{ id: submittedAtFieldId, fieldValue: payload.submittedAt }],
-      }),
-    );
+    const finalWrite = mocks.updateContact.mock.calls.at(-1)?.[1] as Record<string, unknown>;
+    expect(customFieldValue(finalWrite, submittedAtFieldId)).toBe(payload.submittedAt);
+    expect(customFieldValue(finalWrite, submittedPhoneFieldId)).toBe('+447700900123');
+  });
+
+  it('populates empty primary phone on repeat application and keeps submitted phone in custom fields', async () => {
+    memorySnapshotStore();
+    mocks.getDuplicateContact.mockImplementation(async (params: { email?: string; phone?: string }) => {
+      if (params.email) {
+        return {
+          contact: {
+            id: 'contact_1',
+            email: 'alex@example.com',
+            phone: null,
+          },
+        };
+      }
+      // Phone unused elsewhere → safe primary write.
+      return { contact: null };
+    });
+    mocks.searchContacts.mockResolvedValue({ contacts: [] });
+    mocks.updateContact.mockResolvedValue({ contact: { id: 'contact_1' } });
+    mocks.getContact.mockResolvedValue({
+      contact: {
+        id: 'contact_1',
+        email: 'alex@example.com',
+        phone: '+447700900123',
+      },
+    });
+    mocks.searchOpportunities.mockResolvedValue({
+      opportunities: [
+        {
+          id: 'opp_open',
+          status: 'open',
+          pipelineStageId: ONLINE_COACHING_STAGES.newApplication,
+          name: 'Alex Taylor',
+        },
+      ],
+    });
+
+    const result = await submitApplicationToGhl(env, payload);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.reviewFlags).toEqual([]);
+
+    const answerWrite = mocks.updateContact.mock.calls[0]?.[1] as Record<string, unknown>;
+    expect(answerWrite.phone).toBe('+447700900123');
+    expect(customFieldValue(answerWrite, submittedPhoneFieldId)).toBe('+447700900123');
+  });
+
+  it('retains distinct submission snapshots when applications arrive close together', async () => {
+    memorySnapshotStore();
+    noMatches();
+    mocks.upsertContact.mockResolvedValue({
+      new: true,
+      contact: { id: 'contact_1', email: 'alex@example.com', phone: '+447700900123' },
+    });
+    mocks.getContact.mockResolvedValue({
+      contact: { id: 'contact_1', email: 'alex@example.com', phone: '+447700900123' },
+    });
+    mocks.searchOpportunities.mockResolvedValue({ opportunities: [] });
+    mocks.createOpportunity.mockResolvedValue({
+      opportunity: { id: 'opp_1' },
+      new: true,
+    });
+    mocks.updateContact.mockResolvedValue({ contact: { id: 'contact_1' } });
+
+    const first = {
+      ...payload,
+      submittedAt: '2026-12-10T10:00:00.000Z',
+      coaching: { ...payload.coaching, goal: 'lose_fat' as const },
+    };
+    const second = {
+      ...payload,
+      submittedAt: '2026-12-10T10:00:01.000Z',
+      coaching: { ...payload.coaching, goal: 'build_muscle' as const },
+    };
+
+    expect((await submitApplicationToGhl(env, first)).ok).toBe(true);
+    expect((await submitApplicationToGhl(env, second)).ok).toBe(true);
+
+    const snapA = await getApplicationSubmissionSnapshot(first.personal.email, first.submittedAt);
+    const snapB = await getApplicationSubmissionSnapshot(second.personal.email, second.submittedAt);
+    expect(snapA?.payload.coaching.goal).toBe('lose_fat');
+    expect(snapB?.payload.coaching.goal).toBe('build_muscle');
   });
 
   it('creates a new opportunity after Lost / Not Proceeding history', async () => {

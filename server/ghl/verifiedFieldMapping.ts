@@ -2,7 +2,8 @@
  * Verified HighLevel custom-field mapping for Coaching Application.
  * Committed for production — do not rely on gitignored `.ghl-discovery/` at runtime.
  *
- * Source of truth refreshed from live verification on 2026-12-09.
+ * Source of truth refreshed from live verification on 2026-12-10
+ * (Submitted Phone + Identity Review created).
  */
 
 export const VERIFIED_FOLDER = {
@@ -19,6 +20,20 @@ export type VerifiedFieldMapping = {
 };
 
 export const VERIFIED_FIELD_MAPPING: readonly VerifiedFieldMapping[] = [
+  {
+    payloadPath: 'personal.phone',
+    name: 'Submitted Phone',
+    fieldKey: 'contact.overr1de_submitted_phone',
+    dataType: 'TEXT',
+    fieldId: 'XksP9BGAWyuqtySXf1tR',
+  },
+  {
+    payloadPath: 'identity.reviewStatus',
+    name: 'Identity Review',
+    fieldKey: 'contact.overr1de_identity_review',
+    dataType: 'SINGLE_OPTIONS',
+    fieldId: 'fQ88Dj98nNRT6Xj7JW1s',
+  },
   {
     payloadPath: 'personal.age',
     name: 'Age',

@@ -81,11 +81,13 @@ export function resolveIdentityPlan(input: {
   }
 
   if (emailMatch && phoneMatch && emailMatch.id === phoneMatch.id) {
+    // Same contact: populate empty primary phone; do not rewrite when already present.
+    const needsPrimaryPhone = !phoneDigits(emailMatch.phone);
     return {
       strategy: 'update',
       contactId: emailMatch.id,
       writeEmail: false,
-      writePhone: false,
+      writePhone: needsPrimaryPhone,
       reviewFlags: [],
     };
   }

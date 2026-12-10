@@ -11,6 +11,9 @@ import type { Config, Context } from '@netlify/functions';
 import { loadGhlSubmissionEnv } from '../../server/ghl/env.ts';
 import { validateSubmissionPayload } from '../../server/ghl/validatePayload.ts';
 import {
+  getApplicationSubmissionSnapshot,
+} from '../../server/ghl/applicationSubmissionStore.ts';
+import {
   finalizeSubmittedAtOnly,
   submitApplicationToGhl,
 } from '../../server/ghl/submitApplicationToGhl.ts';
@@ -157,10 +160,15 @@ export default async (req: Request, context: Context): Promise<Response> => {
     }
 
     if (gate.kind === 'finalize_submitted_at') {
+      const snapshot = await getApplicationSubmissionSnapshot(
+        payload.personal.email,
+        payload.submittedAt,
+      );
       const finalized = await finalizeSubmittedAtOnly(
         env,
         gate.contactId,
-        payload.submittedAt,
+        payload,
+        snapshot?.reviewFlags ?? [],
       );
       if (!finalized.ok) {
         return json(finalized.retryable ? 503 : 422, {

@@ -44,10 +44,32 @@ const labels = <T extends string>(options: readonly { id: T; label: string }[]) 
   options.map((option) => option.label);
 
 /**
- * 18 contact custom fields for folder Coaching Application.
+ * Contact custom fields for folder Coaching Application.
  * Excludes Phone Country, Application Mode, and Application Source per product decision.
+ * Submitted Phone + Identity Review always reflect THIS application (not CRM primary phone).
  */
 export const coachingApplicationFields: readonly PlannedCustomField[] = [
+  {
+    name: 'Submitted Phone',
+    dataType: 'TEXT',
+    fieldKey: 'overr1de_submitted_phone',
+    payloadPath: 'personal.phone',
+    notes: [
+      'Always stores the E.164 phone from this application.',
+      'Independent of CRM primary phone / identity-conflict omission.',
+    ],
+  },
+  {
+    name: 'Identity Review',
+    dataType: 'SINGLE_OPTIONS',
+    fieldKey: 'overr1de_identity_review',
+    payloadPath: 'identity.reviewStatus',
+    options: ['None', 'Identity Conflict', 'Identifier Deferred'] as const,
+    notes: [
+      'Written from identity resolution flags for this submission.',
+      'Does not expose another contact’s identifiers.',
+    ],
+  },
   {
     name: 'Age',
     dataType: 'NUMERICAL',

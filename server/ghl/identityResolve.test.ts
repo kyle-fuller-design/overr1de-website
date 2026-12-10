@@ -49,6 +49,24 @@ describe('resolveIdentityPlan', () => {
     expect(plan.reviewFlags).toEqual([]);
   });
 
+  it('populates empty primary phone when email and phone resolve to the same contact', () => {
+    const contact = emailContact({
+      id: 'same',
+      phone: null,
+    });
+    const plan = resolveIdentityPlan({
+      email: 'alex@example.com',
+      phone: '+447700900123',
+      emailMatch: contact,
+      phoneMatch: contact,
+    });
+    expect(plan.strategy).toBe('update');
+    if (plan.strategy !== 'update') return;
+    expect(plan.contactId).toBe('same');
+    expect(plan.writePhone).toBe(true);
+    expect(plan.reviewFlags).toEqual([]);
+  });
+
   it('does not overwrite or attach phone when email matches and a different phone is free', () => {
     const plan = resolveIdentityPlan({
       email: 'alex@example.com',

@@ -102,6 +102,27 @@
             </td>
           </tr>
 
+          <!-- Identity review callout (always visible — Conditional Visibility unsupported in custom HTML) -->
+          <tr>
+            <td class="email-pad" align="left" style="padding:0 32px 12px 32px;border:0;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border:0;border-collapse:collapse;width:100%;">
+                <tr>
+                  <td bgcolor="#1A1510" style="background-color:#1A1510;border:1px solid #5C4A32;padding:12px 14px;font-family:Helvetica, Arial, sans-serif;">
+                    <p style="margin:0 0 4px 0;font-family:Helvetica, Arial, sans-serif;font-size:10px;line-height:14px;letter-spacing:0.14em;text-transform:uppercase;font-weight:700;color:#E8C07A;">
+                      Identity review
+                    </p>
+                    <p style="margin:0 0 6px 0;font-family:Helvetica, Arial, sans-serif;font-size:15px;line-height:20px;font-weight:700;color:#FFFFFF;">
+                      {{contact.overr1de_identity_review}}
+                    </p>
+                    <p style="margin:0;font-family:Helvetica, Arial, sans-serif;font-size:12px;line-height:17px;font-weight:400;color:#B8C0C7;">
+                      Use <strong style="color:#FFFFFF;font-weight:700;">Submitted Phone</strong> below for this application. CRM primary phone may differ when Identity Review is not None — do not merge contacts automatically.
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
           <!-- 01 / Personal Details -->
           <tr>
             <td class="email-pad" align="left" style="padding:10px 32px 0 32px;border:0;">
@@ -126,8 +147,12 @@
                   <td class="field-value" width="65%" valign="top" bgcolor="#0B0B0C" style="width:65%;background-color:#0B0B0C;border-bottom:1px solid #2A2C2F;padding:8px 10px;font-family:Helvetica, Arial, sans-serif;font-size:13px;line-height:18px;font-weight:400;color:#FFFFFF;word-break:break-word;"><a href="mailto:{{contact.email}}" style="color:#FFFFFF;text-decoration:underline;">{{contact.email}}</a></td>
                 </tr>
                 <tr>
-                  <td class="field-label" width="35%" valign="top" bgcolor="#141516" style="width:35%;background-color:#141516;border-bottom:1px solid #2A2C2F;padding:8px 10px;font-family:Helvetica, Arial, sans-serif;font-size:12px;line-height:18px;font-weight:400;color:#B8C0C7;">Phone</td>
-                  <td class="field-value" width="65%" valign="top" bgcolor="#141516" style="width:65%;background-color:#141516;border-bottom:1px solid #2A2C2F;padding:8px 10px;font-family:Helvetica, Arial, sans-serif;font-size:13px;line-height:18px;font-weight:400;color:#FFFFFF;word-break:break-word;"><a href="tel:{{contact.phone_raw}}" style="color:#FFFFFF;text-decoration:none;">{{contact.phone}}</a></td>
+                  <td class="field-label" width="35%" valign="top" bgcolor="#141516" style="width:35%;background-color:#141516;border-bottom:1px solid #2A2C2F;padding:8px 10px;font-family:Helvetica, Arial, sans-serif;font-size:12px;line-height:18px;font-weight:400;color:#B8C0C7;">Submitted Phone</td>
+                  <td class="field-value" width="65%" valign="top" bgcolor="#141516" style="width:65%;background-color:#141516;border-bottom:1px solid #2A2C2F;padding:8px 10px;font-family:Helvetica, Arial, sans-serif;font-size:13px;line-height:18px;font-weight:400;color:#FFFFFF;word-break:break-word;"><a href="tel:{{contact.overr1de_submitted_phone}}" style="color:#FFFFFF;text-decoration:none;">{{contact.overr1de_submitted_phone}}</a></td>
+                </tr>
+                <tr>
+                  <td class="field-label" width="35%" valign="top" bgcolor="#0B0B0C" style="width:35%;background-color:#0B0B0C;border-bottom:1px solid #2A2C2F;padding:8px 10px;font-family:Helvetica, Arial, sans-serif;font-size:12px;line-height:18px;font-weight:400;color:#B8C0C7;">Identity Review</td>
+                  <td class="field-value" width="65%" valign="top" bgcolor="#0B0B0C" style="width:65%;background-color:#0B0B0C;border-bottom:1px solid #2A2C2F;padding:8px 10px;font-family:Helvetica, Arial, sans-serif;font-size:13px;line-height:18px;font-weight:400;color:#FFFFFF;word-break:break-word;">{{contact.overr1de_identity_review}}</td>
                 </tr>
               </table>
             </td>

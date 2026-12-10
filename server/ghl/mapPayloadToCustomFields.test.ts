@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { ApplicationSubmissionPayload } from '../../src/data/apply/types.ts';
-import { mapPayloadToCustomFields } from './mapPayloadToCustomFields.ts';
+import {
+  identityReviewLabel,
+  mapPayloadToCustomFields,
+} from './mapPayloadToCustomFields.ts';
 import { fieldIdByPayloadPath } from './verifiedFieldMapping.ts';
 
 function basePayload(
@@ -40,9 +43,15 @@ function basePayload(
 }
 
 describe('mapPayloadToCustomFields', () => {
-  it('maps enums to exact HighLevel labels and always returns 18 fields by default', () => {
+  it('maps enums to exact HighLevel labels and always returns 20 fields by default', () => {
     const fields = mapPayloadToCustomFields(basePayload());
-    expect(fields).toHaveLength(18);
+    expect(fields).toHaveLength(20);
+    expect(fields.find((f) => f.id === fieldIdByPayloadPath('personal.phone'))?.fieldValue).toBe(
+      '+447700900123',
+    );
+    expect(
+      fields.find((f) => f.id === fieldIdByPayloadPath('identity.reviewStatus'))?.fieldValue,
+    ).toBe('None');
     expect(fields.find((f) => f.id === fieldIdByPayloadPath('coaching.goal'))?.fieldValue).toBe(
       'Lose body fat',
     );
@@ -53,6 +62,18 @@ describe('mapPayloadToCustomFields', () => {
       fields.find((f) => f.id === fieldIdByPayloadPath('conditionals.eventDate.status'))
         ?.fieldValue,
     ).toBe('');
+  });
+
+  it('always stores submitted phone and identity review independently of CRM phone', () => {
+    const fields = mapPayloadToCustomFields(basePayload(), {
+      reviewFlags: ['identity_conflict'],
+    });
+    expect(fields.find((f) => f.id === fieldIdByPayloadPath('personal.phone'))?.fieldValue).toBe(
+      '+447700900123',
+    );
+    expect(
+      fields.find((f) => f.id === fieldIdByPayloadPath('identity.reviewStatus'))?.fieldValue,
+    ).toBe('Identity Conflict');
   });
 
   it('clears obsolete conditionals when motivations are removed', () => {
@@ -89,7 +110,7 @@ describe('mapPayloadToCustomFields', () => {
 
   it('can omit Submitted At for the pre-notification contact write', () => {
     const fields = mapPayloadToCustomFields(basePayload(), { includeSubmittedAt: false });
-    expect(fields).toHaveLength(17);
+    expect(fields).toHaveLength(19);
     expect(fields.find((f) => f.id === fieldIdByPayloadPath('submittedAt'))).toBeUndefined();
   });
 
@@ -118,5 +139,15 @@ describe('mapPayloadToCustomFields', () => {
       fields.find((f) => f.id === fieldIdByPayloadPath('conditionals.competitionNotes'))
         ?.fieldValue,
     ).toBe('Classic Physique May');
+  });
+});
+
+describe('identityReviewLabel', () => {
+  it('prioritises identity_conflict over identifier_deferred', () => {
+    expect(identityReviewLabel(['identifier_deferred', 'identity_conflict'])).toBe(
+      'Identity Conflict',
+    );
+    expect(identityReviewLabel(['identifier_deferred'])).toBe('Identifier Deferred');
+    expect(identityReviewLabel([])).toBe('None');
   });
 });
