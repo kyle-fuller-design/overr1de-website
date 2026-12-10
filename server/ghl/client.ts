@@ -259,7 +259,11 @@ export class GhlClient {
   }
 
   /**
-   * Official duplicate lookup. Matches primary + additional email/phone.
+   * Official duplicate lookup (Contacts API v3).
+   * GET /contacts/search/duplicate — Version: v3 header (no /v3 path prefix).
+   * Query: locationId (required) + email and/or number (phone).
+   * Values are URL-encoded via URLSearchParams (e.g. + → %2B).
+   * Response: { contact: Contact | null, matchingField?: string }.
    * Read-only — never logs applicant PII.
    */
   getDuplicateContact(params: {
@@ -267,10 +271,11 @@ export class GhlClient {
     email?: string;
     phone?: string;
   }): Promise<{ contact?: GhlContactSummary | null; matchingField?: string }> {
-    return this.getJson('/contacts/duplicate', {
+    return this.getJson('/contacts/search/duplicate', {
       locationId: params.locationId,
       email: params.email,
-      phone: params.phone,
+      // Official query key is `number`, not `phone`.
+      number: params.phone,
     });
   }
 
