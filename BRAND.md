@@ -115,7 +115,7 @@ Claims about results, coaches, qualifications and testimonials must be authentic
 | Obsidian black | `#08090B` | Primary canvas / authority |
 | Graphite | `#181B1E` | Elevated surfaces / depth |
 | Pure white | `#FFFFFF` | Light sections / primary text on dark |
-| Ice teal | `#59FFFC` | Sole chromatic accent — CTAs, key interactive highlights, rare brand punctuation |
+| Ice teal | `#59FFFC` | Sole chromatic accent — hover/focus, header Apply Now, functional UI, rare brand punctuation (not default marketing CTA fills) |
 | Titanium silver | `#B8C0C7` | Secondary text, rules, quiet UI chrome |
 | Glacier | `#E7EEEF` | Light surfaces, soft contrast panels |
 | Ivory | `#F4F3F0` | Supporting warm neutral for editorial statements (e.g. Outlier Philosophy) — does not replace Glacier |
@@ -124,7 +124,7 @@ Claims about results, coaches, qualifications and testimonials must be authentic
 
 - Black and white dominate.
 - Ice teal is the **only** chromatic brand accent.
-- Use teal sparingly — recognition and interaction, not decoration.
+- Use teal sparingly — recognition, interaction feedback, and selected brand statements; marketing CTAs default to black/white.
 - Ivory is a supporting neutral for selected editorial surfaces; Glacier remains the default light surface.
 - Never introduce pink, green, gold, purple or extra accent colours.
 

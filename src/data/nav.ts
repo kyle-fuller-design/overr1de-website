@@ -4,25 +4,17 @@ export type NavLink = {
 };
 
 /**
- * Team / coaches destination — keep defined for easy reinstatement.
- * Set `teamNavEnabled` to true when the dedicated team page is ready
- * (professional photography + approved biographies).
+ * Launch primary navigation — four core destinations.
+ * Dedicated `/coaches` page is preserved but unpublished until photography is ready.
+ * Reinstate via a Coaches link when that page ships.
  */
-export const teamNavLink = {
-  label: 'The Team',
-  href: '/coaches',
-} as const satisfies NavLink;
-
-export const teamNavEnabled = false;
-
 export const primaryNav: NavLink[] = [
-  { label: 'Coaching', href: '/online-coaching' },
-  { label: 'Results', href: '/results' },
-  { label: 'Shred Calculator', href: '/shred-calculator' },
-  ...(teamNavEnabled ? [teamNavLink] : []),
+  { label: 'Home', href: '/' },
+  { label: 'Results', href: '/results/' },
+  { label: 'Shred Calculator', href: '/shred-calculator/' },
 ];
 
 export const applyCta = {
   label: 'Apply Now',
-  href: '/apply',
+  href: '/apply/',
 } as const;

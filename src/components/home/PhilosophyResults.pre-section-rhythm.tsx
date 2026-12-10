@@ -367,7 +367,7 @@ export default function PhilosophyResults({ slides }: Props) {
         </p>
 
         <a
-          href="/results"
+          href="/results/"
           className="group btn-ice-fill mt-8 inline-flex items-center justify-center gap-3 rounded-sm bg-ice px-7 py-3.5 font-body text-[0.75rem] font-semibold tracking-[0.08em] text-obsidian uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ice md:mt-10 md:px-8 md:text-[0.8125rem]"
         >
           <span className="btn-ice-fill__label inline-flex items-center gap-3">

@@ -150,9 +150,10 @@
    ========================================================================== */
 
 /*
-  Primary Ice Teal CTA — directional white colour-sweep on hover.
-  Used by Button variant="primary" and header Apply Now.
-  No lift, scale, glow, or repeating animation.
+  Ice Teal fill CTA — reserved for header Apply Now and functional UI
+  (apply Continue/Submit, calculator primary actions). Marketing section
+  CTAs use Button variants (white / Obsidian foundations) instead.
+  Directional white colour-sweep on hover. No lift, scale, or glow.
 */
 .btn-ice-fill {
   position: relative;
@@ -183,86 +184,11 @@
   transform: translateX(0);
 }
 
-/*
-  Obsidian CTA — Ice Teal arrow + diagonal Ice colour-sweep on hover.
-  Used on Ivory surfaces (Excuses desktop CTA, Coaching Experience).
-*/
-.btn-obsidian-fill {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  background-color: var(--color-obsidian);
-  color: var(--color-white);
-}
-
-.btn-obsidian-fill__label {
-  position: relative;
-  z-index: 2;
-}
-
-.btn-obsidian-fill__arrow {
-  color: var(--color-ice);
-  transition: color var(--duration-med) var(--ease-out);
-}
-
-.btn-obsidian-fill::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background-color: var(--color-ice);
-  transform: translateX(-101%) skewX(-12deg);
-  transform-origin: center;
-  width: 120%;
-  left: -10%;
-  transition: transform var(--duration-med) var(--ease-out);
-}
-
-.btn-obsidian-fill:hover,
-.btn-obsidian-fill:focus-visible {
-  color: var(--color-obsidian);
-}
-
-.btn-obsidian-fill:hover .btn-obsidian-fill__arrow,
-.btn-obsidian-fill:focus-visible .btn-obsidian-fill__arrow {
-  color: var(--color-obsidian);
-}
-
-.btn-obsidian-fill:hover::before,
-.btn-obsidian-fill:focus-visible::before {
-  transform: translateX(0) skewX(-12deg);
-}
-
-.btn-obsidian-fill:focus-visible {
-  outline: 2px solid var(--color-ice);
-  outline-offset: 3px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .btn-obsidian-fill::before {
-    transition: none;
-    transform: none;
-    opacity: 0;
-    width: 100%;
-    left: 0;
-  }
-
-  .btn-obsidian-fill:hover::before,
-  .btn-obsidian-fill:focus-visible::before {
-    opacity: 1;
-  }
-
-  .btn-obsidian-fill__arrow {
-    transition: none;
-  }
-}
-
 /* CTA arrow — 3px right on parent hover / focus */
 .btn-arrow {
   display: inline-flex;
   transform: translateY(1px);
-  transition: transform var(--duration-hover) var(--ease-out);
+  transition: transform var(--duration-fast) var(--ease-out);
 }
 
 :is(a, button):hover .btn-arrow,

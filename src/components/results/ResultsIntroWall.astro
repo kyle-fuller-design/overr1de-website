@@ -1,0 +1,207 @@
+---
+/**
+ * Full-bleed monochrome transformation collage for the Results introduction.
+ * Vertical fade + slow downward scroll (paused off-screen / reduced-motion).
+ */
+import { Image } from 'astro:assets';
+import { buildTransformationWallTiles } from '../../data/transformation-wall';
+
+const WALL_COLS = 12;
+const WALL_COUNT = 96;
+const wallTiles = buildTransformationWallTiles(WALL_COUNT, WALL_COLS);
+---
+
+<div class="results-wall pointer-events-none absolute inset-0 z-0 select-none" aria-hidden="true" data-results-wall>
+  <div class="results-wall__viewport">
+    <div class="results-wall__track" data-results-wall-track>
+      <div class="results-wall__grid">
+        {
+          wallTiles.map((src, i) => (
+            <Image
+              src={src}
+              alt=""
+              class="results-wall__tile"
+              widths={[72, 110, 160]}
+              sizes="(max-width: 767px) 16vw, 9vw"
+              loading={i < 24 ? 'eager' : 'lazy'}
+              quality={48}
+              format="webp"
+            />
+          ))
+        }
+      </div>
+      <!-- Duplicate strip for seamless vertical loop -->
+      <div class="results-wall__grid" aria-hidden="true">
+        {
+          wallTiles.map((src) => (
+            <Image
+              src={src}
+              alt=""
+              class="results-wall__tile"
+              widths={[72, 110, 160]}
+              sizes="(max-width: 767px) 16vw, 9vw"
+              loading="lazy"
+              quality={48}
+              format="webp"
+            />
+          ))
+        }
+      </div>
+    </div>
+  </div>
+  <div class="results-wall__fade"></div>
+</div>
+
+<style>
+  .results-wall {
+    overflow: hidden;
+  }
+
+  .results-wall__viewport {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .results-wall__track {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    will-change: transform;
+    animation: results-wall-scroll 90s linear infinite;
+  }
+
+  .results-wall__track.is-paused {
+    animation-play-state: paused;
+  }
+
+  .results-wall__grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-auto-rows: clamp(4.5rem, 12vw, 6rem);
+    width: 100%;
+    opacity: 0.42;
+    filter: grayscale(1) brightness(0.7) contrast(1.1);
+  }
+
+  .results-wall__tile {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .results-wall__tile:nth-child(3n) {
+    object-position: center 18%;
+  }
+
+  .results-wall__tile:nth-child(3n + 2) {
+    object-position: 45% 28%;
+  }
+
+  /* Lightest at top (under header); fully Obsidian by the intro floor */
+  .results-wall__fade {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        180deg,
+        rgba(8, 9, 11, 0.26) 0%,
+        rgba(8, 9, 11, 0.38) 18%,
+        rgba(8, 9, 11, 0.55) 40%,
+        rgba(8, 9, 11, 0.78) 64%,
+        rgba(8, 9, 11, 0.96) 86%,
+        #08090b 100%
+      );
+  }
+
+  @keyframes results-wall-scroll {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(0, -50%, 0);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .results-wall__grid {
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      grid-auto-rows: clamp(5rem, 8vw, 6.5rem);
+      opacity: 0.44;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .results-wall__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-auto-rows: clamp(5.25rem, 5.8vw, 6.75rem);
+      opacity: 0.46;
+    }
+
+    .results-wall__fade {
+      background:
+        linear-gradient(
+          180deg,
+          rgba(8, 9, 11, 0.2) 0%,
+          rgba(8, 9, 11, 0.34) 16%,
+          rgba(8, 9, 11, 0.52) 38%,
+          rgba(8, 9, 11, 0.76) 62%,
+          rgba(8, 9, 11, 0.95) 84%,
+          #08090b 100%
+        );
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .results-wall__track {
+      animation: none;
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-results-wall]');
+  const track = document.querySelector<HTMLElement>('[data-results-wall-track]');
+  if (root && track) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const syncMotion = () => {
+      if (reduced.matches) {
+        track.classList.add('is-paused');
+        return;
+      }
+      // IntersectionObserver handles play/pause when visible
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (reduced.matches) {
+          track.classList.add('is-paused');
+          return;
+        }
+        track.classList.toggle('is-paused', !entry?.isIntersecting);
+      },
+      { rootMargin: '12% 0px', threshold: 0 },
+    );
+    io.observe(root);
+
+    const onVisibility = () => {
+      if (document.visibilityState !== 'visible') track.classList.add('is-paused');
+      else if (!reduced.matches) {
+        // Let IO re-evaluate — briefly resume; IO callback will correct
+        const rect = root.getBoundingClientRect();
+        const visible = rect.bottom > 0 && rect.top < window.innerHeight;
+        track.classList.toggle('is-paused', !visible);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    reduced.addEventListener('change', () => {
+      syncMotion();
+      onVisibility();
+    });
+    syncMotion();
+  }
+</script>

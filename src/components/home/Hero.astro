@@ -13,90 +13,17 @@
  * - Hero.cutout.astro
  * - Hero.campaign-jpg.astro
  */
-import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 import RotatingWord from './RotatingWord';
 import Button from '../ui/Button.astro';
 import { site } from '../../data/site';
+import { buildTransformationWallTiles } from '../../data/transformation-wall';
 import heroPortrait from '../../assets/home/hero/kyle-dumbbells-cutout.png';
-
-import helenBefore from '../../assets/home/transformations/pairs/helen-before.jpg';
-import helenAfter from '../../assets/home/transformations/pairs/helen-after.jpg';
-import jacobBefore from '../../assets/home/transformations/pairs/jacob-before.jpg';
-import jacobAfter from '../../assets/home/transformations/pairs/jacob-after.jpg';
-import mollyBefore from '../../assets/home/transformations/pairs/molly-before.jpg';
-import mollyAfter from '../../assets/home/transformations/pairs/molly-after.jpg';
-import davideBefore from '../../assets/home/transformations/pairs/davide-before.jpg';
-import davideAfter from '../../assets/home/transformations/pairs/davide-after.jpg';
-import nickBefore from '../../assets/home/transformations/pairs/nick-before.jpg';
-import nickAfter from '../../assets/home/transformations/pairs/nick-after.jpg';
-import leeBefore from '../../assets/home/transformations/pairs/lee-before.jpg';
-import leeAfter from '../../assets/home/transformations/pairs/lee-after.jpg';
-import aliBefore from '../../assets/home/transformations/pairs/ali-before.jpg';
-import aliAfter from '../../assets/home/transformations/pairs/ali-after.jpg';
-import andrewBefore from '../../assets/home/transformations/pairs/andrew-before.jpg';
-import andrewAfter from '../../assets/home/transformations/pairs/andrew-after.jpg';
-import evieBefore from '../../assets/home/transformations/pairs/evie-before.jpg';
-import evieAfter from '../../assets/home/transformations/pairs/evie-after.jpg';
-import kyleBefore from '../../assets/home/transformations/pairs/kyle-before.jpg';
-import kyleAfter from '../../assets/home/transformations/pairs/kyle-after.jpg';
-
-/**
- * Dense results wall — clean cropped OVERR1DE panels only (no branded composites).
- * All 20 approved pair panels; fill order avoids adjacent / near repeats.
- */
-const wallUnique: ImageMetadata[] = [
-  helenAfter,
-  jacobBefore,
-  mollyAfter,
-  davideBefore,
-  nickAfter,
-  leeBefore,
-  aliAfter,
-  andrewBefore,
-  evieAfter,
-  kyleBefore,
-  helenBefore,
-  jacobAfter,
-  mollyBefore,
-  davideAfter,
-  nickBefore,
-  leeAfter,
-  aliBefore,
-  andrewAfter,
-  evieBefore,
-  kyleAfter,
-];
 
 /** Assumed densest desktop column count — keeps left/above neighbours distinct */
 const WALL_COLS = 20;
 const WALL_COUNT = 180;
-
-const wallTiles: ImageMetadata[] = (() => {
-  const tiles: ImageMetadata[] = [];
-  for (let i = 0; i < WALL_COUNT; i++) {
-    const col = i % WALL_COLS;
-    const left = col > 0 ? tiles[i - 1] : undefined;
-    const left2 = col > 1 ? tiles[i - 2] : undefined;
-    const above = i >= WALL_COLS ? tiles[i - WALL_COLS] : undefined;
-    const aboveLeft = i >= WALL_COLS && col > 0 ? tiles[i - WALL_COLS - 1] : undefined;
-    const aboveRight = i >= WALL_COLS && col < WALL_COLS - 1 ? tiles[i - WALL_COLS + 1] : undefined;
-
-    const blocked = new Set(
-      [left, left2, above, aboveLeft, aboveRight].filter(Boolean) as ImageMetadata[],
-    );
-
-    let candidates = wallUnique.filter((img) => !blocked.has(img));
-    if (candidates.length === 0) {
-      candidates = wallUnique.filter((img) => img !== left && img !== above);
-    }
-    if (candidates.length === 0) candidates = wallUnique;
-
-    // Stable pick across candidates — spreads people rather than cycling the same order
-    tiles.push(candidates[(i * 13 + col * 3) % candidates.length]!);
-  }
-  return tiles;
-})();
+const wallTiles = buildTransformationWallTiles(WALL_COUNT, WALL_COLS);
 ---
 
 <section
@@ -157,10 +84,10 @@ const wallTiles: ImageMetadata[] = (() => {
         </p>
 
         <div class="hero-enter hero-enter--actions hero-portrait-actions mt-5 flex w-full min-w-0 flex-col gap-2.5 sm:mt-8 sm:gap-3 md:mt-10 lg:flex-row lg:flex-wrap lg:items-stretch">
-          <Button href="/apply" variant="primary" arrow class="hero-portrait-btn">
+          <Button href="/apply/" variant="primary" arrow class="hero-portrait-btn">
             Start your transformation
           </Button>
-          <Button href="/results" variant="secondary" arrow class="hero-portrait-btn">
+          <Button href="/results/" variant="secondary" arrow class="hero-portrait-btn">
             View client results
           </Button>
         </div>

@@ -13,6 +13,7 @@
  * - ExperienceShowcase.tsx + ExperienceVisuals.tsx
  */
 import { Image } from 'astro:assets';
+import Button from '../ui/Button.astro';
 import Container from '../ui/Container.astro';
 import { experienceInclusions } from '../../data/experience';
 import coachingPhoto from '../../assets/home/experience/kyle-coaching.jpg';
@@ -88,25 +89,9 @@ const icons: Record<(typeof experienceInclusions)[number]['icon'], string> = {
           </ul>
 
           <div class="mt-7 md:mt-8">
-            <a
-              href="/online-coaching"
-              class="group btn-obsidian-fill inline-flex w-full items-center justify-center gap-3 rounded-sm px-7 py-3.5 font-body text-[0.8125rem] font-semibold tracking-[0.04em] text-white uppercase sm:w-auto md:px-9 md:py-4"
-            >
-              <span class="btn-obsidian-fill__label inline-flex items-center gap-3">
-                Explore coaching
-                <span class="btn-arrow btn-obsidian-fill__arrow" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                    <path
-                      d="M3 8h10M9 4l4 4-4 4"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="square"
-                      stroke-linejoin="miter"
-                    ></path>
-                  </svg>
-                </span>
-              </span>
-            </a>
+            <Button href="/online-coaching/" variant="primaryLight" arrow class="w-full sm:w-auto">
+              Explore coaching
+            </Button>
           </div>
         </div>
       </div>

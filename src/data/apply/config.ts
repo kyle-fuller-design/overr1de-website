@@ -13,9 +13,12 @@ export const applyConfig = {
     supportingCopy:
       'Our coaching programmes range from £100 to £500+ per month, depending on the level of support you require.',
   },
-  privacyPolicyHref: '/privacy',
-  resultsHref: '/results',
+  privacyPolicyHref: '/privacy/',
+  resultsHref: '/results/',
   homeHref: '/',
-  /** Dev-only submission — never present as a live CRM send. */
-  isDevelopmentPreview: true,
+  /**
+   * When true, payloads use mode `development-preview` and the Netlify Function
+   * refuses CRM writes. Set false only when go-live CRM intake is approved.
+   */
+  isDevelopmentPreview: false,
 } as const;

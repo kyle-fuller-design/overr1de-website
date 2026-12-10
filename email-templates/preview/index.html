@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ØVERR1DE email preview</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #121316;
+      --panel: #0B0B0C;
+      --fg: #ffffff;
+      --muted: #b8c0c7;
+      --accent: #59fffc;
+      --line: #2a2c2f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, #16181c 0%, #0b0b0c 40%);
+      color: var(--fg);
+      min-height: 100vh;
+    }
+    .chrome {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .lede {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .toolbar label {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    select {
+      background: #181b1e;
+      color: var(--fg);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 8px 10px;
+      font-size: 14px;
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 18px;
+      line-height: 1.45;
+    }
+    .hint code {
+      color: var(--accent);
+      font-size: 11px;
+    }
+    .frame-wrap {
+      border: 0;
+      background: var(--panel);
+      overflow: hidden;
+    }
+    iframe {
+      display: block;
+      width: 100%;
+      height: 560px;
+      border: 0;
+      background: #0B0B0C;
+    }
+    iframe.is-tall {
+      height: 1180px;
+    }
+    .widths {
+      display: flex;
+      gap: 8px;
+      margin-left: auto;
+    }
+    button {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 7px 10px;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .stage {
+      transition: max-width 0.2s ease;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="chrome">
+    <h1>Email design system</h1>
+    <p class="lede">Local browser preview. Works offline via <code>file://</code>. Do not paste <code>*.local.html</code> into HighLevel.</p>
+
+    <div class="toolbar">
+      <label for="template">Template</label>
+      <select id="template">
+        <option value="application-received.local.html" selected>Application Received</option>
+        <option value="new-application-internal.local.html">New Application — Internal</option>
+      </select>
+      <div class="widths" role="group" aria-label="Viewport width">
+        <button type="button" data-width="640" aria-pressed="true">Desktop</button>
+        <button type="button" data-width="390" aria-pressed="false">Mobile</button>
+      </div>
+    </div>
+
+    <p class="hint">
+      Preview uses sample name <strong style="color:#fff;font-weight:600;">Alex</strong> and the local logo asset.
+      Sendable HTML is <code>application-received/application-received.html</code> with
+      <code>{{contact.first_name}}</code> and the HTTPS logo URL.
+      Production logo URL:
+      <code>https://files.leadconnectorhq.com/file/6b19d222227d05b3b66e80d0/overr1de-logo.png</code>
+      — see <code>email-templates/README.md</code>.
+    </p>
+
+    <div class="stage" id="stage">
+      <div class="frame-wrap">
+        <iframe id="preview" title="Email preview" src="application-received.local.html"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const stage = document.getElementById('stage');
+    const frame = document.getElementById('preview');
+    const select = document.getElementById('template');
+
+    function applyTemplate(file) {
+      frame.src = file;
+      frame.classList.toggle('is-tall', file.includes('new-application-internal'));
+    }
+
+    select.addEventListener('change', () => applyTemplate(select.value));
+
+    document.querySelectorAll('[data-width]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-width]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        btn.setAttribute('aria-pressed', 'true');
+        stage.style.maxWidth = btn.getAttribute('data-width') + 'px';
+      });
+    });
+  </script>
+</body>
+</html>

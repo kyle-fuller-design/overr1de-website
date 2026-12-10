@@ -5,5 +5,18 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# Server-side only. GHL credentials must be set as Netlify env vars (never PUBLIC_*).
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# Local E2E: Astro on 4321, Functions + proxy on 8888 (`npm run dev:netlify`).
+[dev]
+  command = "astro dev --force"
+  targetPort = 4321
+  port = 8888
+  framework = "#custom"
+  autoLaunch = false
+
 # Preview and production both ship the static build only.
 # /reference is excluded via .gitignore and .netlifyignore.

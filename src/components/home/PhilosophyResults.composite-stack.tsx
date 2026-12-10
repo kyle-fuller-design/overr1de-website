@@ -176,7 +176,7 @@ export default function PhilosophyResults({ slides }: Props) {
       </div>
 
       <a
-        href="/results"
+        href="/results/"
         className="mt-5 inline-flex items-center justify-center gap-3 border border-obsidian/25 bg-transparent px-7 py-3.5 font-body text-[0.8125rem] font-semibold tracking-[0.04em] text-obsidian uppercase transition-colors duration-200 hover:border-obsidian hover:bg-obsidian hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-obsidian md:mt-5 md:px-8 md:py-3.5"
       >
         View client results

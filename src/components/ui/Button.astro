@@ -1,12 +1,21 @@
 ---
 /**
- * Shared CTA button.
- * Primary (Ice Teal) receives `.btn-ice-fill` — styles in `src/styles/global.css`.
- * Interaction rules: DESIGN_SYSTEM.md §8
+ * Shared marketing CTA button.
+ *
+ * Surface-aware variants:
+ * - `primary` — white on dark → Ice Teal hover
+ * - `primaryLight` — Obsidian on light → Ice Teal hover
+ * - `secondary` — outlined on dark → Ice Teal text/border hover
+ * - `outline` — outlined on light → Obsidian fill hover
+ * - `onIce` — Obsidian on Ice Teal band → transparent hover
+ * - `ghost` — text-only on dark
+ *
+ * Header Apply Now and functional UI keep `.btn-ice-fill` separately.
+ * Interaction rules: DESIGN_SYSTEM.md §7–8
  */
 interface Props {
   href: string;
-  variant?: 'primary' | 'secondary' | 'outline' | 'onIce' | 'ghost';
+  variant?: 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'onIce' | 'ghost';
   class?: string;
   arrow?: boolean;
 }
@@ -19,20 +28,23 @@ const {
 } = Astro.props;
 
 const variants: Record<NonNullable<Props['variant']>, string> = {
-  /* Hover fill handled by .btn-ice-fill — no lift / scale */
-  primary: 'bg-ice text-obsidian focus-visible:outline-ice',
-  /* Outlined on dark → solid contrasting white fill */
+  /* Dark surfaces — white foundation, Ice reserved for hover */
+  primary:
+    'border border-white bg-white text-obsidian hover:border-ice hover:bg-ice hover:text-obsidian focus-visible:outline-ice',
+  /* Light surfaces — Obsidian foundation, Ice reserved for hover */
+  primaryLight:
+    'border border-obsidian bg-obsidian text-white hover:border-ice hover:bg-ice hover:text-obsidian focus-visible:outline-ice',
+  /* Dark surfaces — outlined secondary */
   secondary:
-    'border border-white/55 bg-transparent text-white hover:border-white hover:bg-white hover:text-obsidian',
-  /* Outlined on light → solid contrasting obsidian fill */
+    'border border-white/40 bg-transparent text-white hover:border-ice hover:bg-transparent hover:text-ice focus-visible:outline-ice',
+  /* Light surfaces — outlined secondary */
   outline:
-    'border border-obsidian/25 bg-transparent text-obsidian hover:border-obsidian hover:bg-obsidian hover:text-white focus-visible:outline-obsidian',
+    'border border-obsidian bg-transparent text-obsidian hover:border-obsidian hover:bg-obsidian hover:text-white focus-visible:outline-obsidian',
+  /* Ice Teal band (Final CTA) */
   onIce:
-    'bg-obsidian text-ice hover:bg-white hover:text-obsidian focus-visible:outline-obsidian',
-  ghost: 'bg-transparent text-white hover:text-ice',
+    'border border-obsidian bg-obsidian text-ice hover:border-obsidian hover:bg-transparent hover:text-obsidian focus-visible:bg-transparent focus-visible:text-obsidian focus-visible:outline-obsidian',
+  ghost: 'border border-transparent bg-transparent text-white hover:text-ice focus-visible:outline-ice',
 };
-
-const isPrimary = variant === 'primary';
 ---
 
 <a
@@ -41,13 +53,12 @@ const isPrimary = variant === 'primary';
     'group inline-flex items-center justify-center gap-3 rounded-sm',
     'px-7 py-3.5 md:px-9 md:py-4',
     'font-body text-[0.8125rem] font-semibold tracking-[0.04em] uppercase',
-    !isPrimary && 'transition-[color,background-color,border-color] duration-[var(--duration-hover)] ease-[var(--ease-out)]',
+    'transition-[color,background-color,border-color] duration-200 ease-[var(--ease-out)]',
     variants[variant],
-    isPrimary && 'btn-ice-fill',
     className,
   ]}
 >
-  <span class:list={[isPrimary && 'btn-ice-fill__label', 'inline-flex items-center gap-3']}>
+  <span class="inline-flex items-center gap-3">
     <slot />
     {
       arrow && (

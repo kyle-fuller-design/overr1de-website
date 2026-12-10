@@ -294,7 +294,7 @@ export default function ExcusesMobileCarousel({ items, reduceMotion }: Props) {
 
       <div className="mt-5 md:mt-6">
         <a
-          href="/apply"
+          href="/apply/"
           className="group btn-ice-fill inline-flex w-full items-center justify-center gap-3 rounded-sm bg-ice px-7 py-3.5 font-body text-[0.8125rem] font-semibold tracking-[0.04em] text-obsidian uppercase sm:w-auto"
         >
           <span className="btn-ice-fill__label inline-flex items-center gap-3">

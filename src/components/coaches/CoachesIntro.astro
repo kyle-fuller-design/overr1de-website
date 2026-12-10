@@ -1,0 +1,31 @@
+---
+import Container from '../ui/Container.astro';
+import { coachesPageIntro } from '../../data/coaches';
+---
+
+<section
+  class="coaches-intro relative bg-obsidian text-white"
+  aria-labelledby="coaches-page-heading"
+  data-nav-surface="dark"
+>
+  <Container
+    class="flex min-h-[min(72svh,36rem)] flex-col justify-end pt-[calc(var(--header-height)+3rem)] pb-14 md:min-h-[min(68svh,38rem)] md:pb-16 lg:pb-20"
+  >
+    <p
+      class="mb-4 font-body text-[0.6875rem] font-medium tracking-[0.18em] text-ice uppercase md:mb-5 md:text-[0.75rem] md:tracking-[0.2em]"
+    >
+      {coachesPageIntro.eyebrow}
+    </p>
+    <h1
+      id="coaches-page-heading"
+      class="font-display-hero max-w-[14ch] text-[clamp(2.75rem,9vw,6.25rem)] leading-[0.9] tracking-[-0.04em] text-white"
+    >
+      {coachesPageIntro.heading}
+    </h1>
+    <p
+      class="mt-6 max-w-xl font-body text-[1.0625rem] leading-[1.65] text-white/70 md:mt-8 md:max-w-2xl md:text-[1.1875rem] md:leading-[1.7]"
+    >
+      {coachesPageIntro.body}
+    </p>
+  </Container>
+</section>

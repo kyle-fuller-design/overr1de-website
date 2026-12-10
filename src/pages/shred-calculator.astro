@@ -6,11 +6,12 @@
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import PhysiqueProjection from '../components/home/PhysiqueProjection.astro';
 import { site } from '../data/site';
+import { canonicalUrl } from '../lib/paths';
 
 const title = `Free Fat Loss & Body Fat Calculator | ${site.name}`;
 const description =
   'Estimate how long it could take to reach your target weight or body fat percentage with the free ØVERR1DE Shred Calculator.';
-const canonical = new URL('/shred-calculator', site.url).toString();
+const canonical = canonicalUrl(site.url, '/shred-calculator/');
 
 const jsonLd = {
   '@context': 'https://schema.org',

@@ -47,7 +47,7 @@ Map these 1:1 into CSS variables and Tailwind theme keys.
 |---|---|
 | Dark sections | Obsidian or Graphite ground; White / Silver type |
 | Light sections | Glacier or White ground; Obsidian type; Silver secondary |
-| Accent | Ice teal on primary CTA fills/outlines, focus rings, rare wordmark punctuation |
+| Accent | Ice teal for hover/focus feedback, header Apply Now, functional UI, rare brand punctuation — not default marketing CTA fills |
 | Dividers | Hairline Silver at low opacity — not heavy borders |
 
 **Forbidden:** pink, green, gold, purple, multi-colour gradients, neon glow stacks, metallic chrome textures.
@@ -177,7 +177,7 @@ Promote **only approved** files from `/reference/media` into `src/assets` or `pu
 Build few, reusable primitives:
 
 - `SiteHeader` / `SiteFooter`
-- `Button` (primary / secondary / ghost)
+- `Button` (surface-aware marketing CTAs — see below)
 - `Container` / `Section`
 - `RotatingWord` (hero)
 - `MediaFrame` (image/video with consistent crop/aspect helpers)
@@ -185,10 +185,27 @@ Build few, reusable primitives:
 
 ### Buttons
 
-- Primary: Ice teal fill; label in Inter (obsidian on ice). Hover uses the colour-sweep — see §8.
-- Secondary (outlined on dark): transparent → solid contrasting white fill; obsidian label.
-- Outline (on light): transparent → solid contrasting obsidian fill; white label.
-- Focus: visible Ice teal ring; never remove focus styles.
+Marketing CTAs use black/white foundations; Ice Teal is reserved for hover, accents, and exceptions.
+
+| Variant | Surface | Default | Hover |
+|---|---|---|---|
+| `primary` | Dark (Obsidian) | White fill + border; Obsidian label/arrow | Ice Teal fill + border; Obsidian label/arrow |
+| `secondary` | Dark | Transparent; white label; subtle grey border | Transparent; Ice Teal label + border |
+| `primaryLight` | Light (Ivory / white / Glacier) | Obsidian fill + border; white label/arrow | Ice Teal fill + border; Obsidian label/arrow |
+| `outline` | Light | Transparent; Obsidian label + border | Obsidian fill; white label/arrow |
+| `onIce` | Ice Teal band (Final CTA) | Obsidian fill + border; Ice Teal label/arrow | Transparent; Obsidian label + border |
+| `ghost` | Dark | Text only; white → Ice Teal |
+
+**Exceptions (keep Ice Teal fill via `.btn-ice-fill`):**
+
+- Global header **Apply Now** (desktop + mobile menu) — recognisable nav primary
+- Functional UI: apply Continue/Submit, calculator CTAs/progress, selected answers, FAQ interactive states
+
+Do not hardcode Ice fills on marketing section CTAs when a `Button` variant applies.
+
+- Dimensions, radius, type, letter-spacing, and arrows stay shared across variants.
+- Colour transitions: ~150–200ms; arrow nudge on hover/focus without layout shift.
+- Focus: visible ring (Ice on dark/primary; Obsidian on light outline / onIce); never remove focus styles.
 
 ### Navigation
 
@@ -219,8 +236,10 @@ Apply **only** to genuinely interactive elements (`a`, `button`, or other contro
 
 | Element | Interaction | Utility / implementation | Do not |
 |---|---|---|---|
-| **Primary Ice Teal CTAs** | Directional white colour-sweep fills left → right; label/arrow stay obsidian and stationary (aside from arrow nudge) | `.btn-ice-fill` (+ `__label`) on `Button` primary and header Apply Now | Lift, scale, glow, shine gradient, auto/repeating sweep |
-| **Secondary outlined buttons** | Smooth fill to a solid contrasting background (white on dark / obsidian on light) | `Button` `secondary` / `outline` variants | Ice-only border colour change without fill |
+| **Marketing primary CTAs** | Colour swap to Ice Teal fill (dark: from white; light: from Obsidian); Obsidian label on Ice | `Button` `primary` / `primaryLight` | Ice-as-default fill on marketing sections; lift, scale, glow |
+| **Marketing secondary CTAs** | Dark: Ice text + border only (stay transparent). Light: fill to Obsidian with white label | `Button` `secondary` / `outline` | Treating secondary like primary; Ice fill on light secondary |
+| **Header Apply / functional Ice CTAs** | Directional white colour-sweep; label stays Obsidian | `.btn-ice-fill` (+ `__label`) on header Apply Now and apply/calculator controls | Using Ice fill for general marketing primaries |
+| **Final CTA on Ice** | Obsidian fill → transparent; Ice label → Obsidian | `Button` `onIce` | Ice fill button on the Ice band |
 | **CTA arrow icons** | Translate `3px` right on parent hover / `:focus-visible` | `.btn-arrow` inside the control | Bounce, rotate, or independent hover targets |
 | **Navigation links** | Subtle underline scales in from the left; colour may strengthen | `.nav-link` on desktop header links | Heavy bars, glow, or letter-spacing jumps |
 | **Clickable coach profile cards** | Restrained `3px` upward translation | `.interact-lift` wrapping the whole card link | Shadows, large lifts, or card chrome for non-links |
@@ -239,7 +258,7 @@ Apply **only** to genuinely interactive elements (`a`, `button`, or other contro
 | Hero rotating word | Smooth crossfade or vertical wipe; calm pacing (~3–4s) |
 | Nav / reveal | Subtle opacity/translate on scroll or load |
 
-**Forbidden motion:** excessive shadows, bouncing, glowing blooms, exaggerated scaling (>2% on media; any scale/lift on primary Ice CTAs).
+**Forbidden motion:** excessive shadows, bouncing, glowing blooms, exaggerated scaling (>2% on media; any scale/lift on marketing or Ice CTAs).
 
 ---
 

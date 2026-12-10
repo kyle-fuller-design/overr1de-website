@@ -1,0 +1,322 @@
+[
+  {
+    "id": "helen",
+    "label": "Helen",
+    "outlierId": "001",
+    "file": "library/helen.jpg",
+    "source": "6452-Helen-Front-photoshoot.jpg",
+    "order": 1,
+    "featured": true,
+    "permission": "live-site"
+  },
+  {
+    "id": "kyle",
+    "label": "Kyle",
+    "outlierId": "002",
+    "file": "library/kyle.jpg",
+    "source": "rebranded",
+    "order": 2,
+    "featured": true,
+    "permission": "live-site"
+  },
+  {
+    "id": "jacob",
+    "label": "Jacob",
+    "outlierId": "003",
+    "file": "library/jacob.jpg",
+    "source": "6453-Jacob-Front.jpg",
+    "order": 3,
+    "featured": true,
+    "permission": "live-site"
+  },
+  {
+    "id": "molly",
+    "label": "Anonymous",
+    "outlierId": "004",
+    "file": "library/molly.jpg",
+    "source": "7062-Molly-Front.jpg",
+    "order": 4,
+    "featured": true,
+    "permission": "live-site"
+  },
+  {
+    "id": "davide",
+    "label": "Davide",
+    "outlierId": "005",
+    "file": "library/davide.jpg",
+    "source": "6497-Davide-Front.jpg",
+    "order": 5,
+    "featured": true,
+    "permission": "live-site"
+  },
+  {
+    "id": "nick",
+    "label": "Nick",
+    "outlierId": "006",
+    "file": "library/nick.jpg",
+    "source": "6456-Nick-Front-Photoshoot.jpg",
+    "order": 6,
+    "featured": true,
+    "permission": "live-site"
+  },
+  {
+    "id": "lee",
+    "label": "Lee",
+    "outlierId": "007",
+    "file": "library/lee.jpg",
+    "source": "6457-Lee-Side-.jpg",
+    "order": 7,
+    "featured": true,
+    "permission": "live-site"
+  },
+  {
+    "id": "evie",
+    "label": "Evie",
+    "outlierId": "008",
+    "file": "library/evie.jpg",
+    "source": "6459-Evie-Wedding-Pic-side.jpg",
+    "order": 8,
+    "featured": true,
+    "permission": "live-site"
+  },
+  {
+    "id": "ali",
+    "label": "Ali",
+    "outlierId": "009",
+    "file": "library/ali.jpg",
+    "source": "6461-Ali-Back.jpg",
+    "order": 9,
+    "featured": true,
+    "permission": "live-site"
+  },
+  {
+    "id": "andrew",
+    "label": "Andrew",
+    "outlierId": "010",
+    "file": "library/andrew.jpg",
+    "source": "6462-Andrew-Front.jpg",
+    "order": 10,
+    "featured": true,
+    "permission": "live-site"
+  },
+  {
+    "id": "becki",
+    "label": "Becki",
+    "outlierId": "011",
+    "file": "library/becki.jpg",
+    "source": "6483-Becki-Front.jpg",
+    "order": 11,
+    "featured": false,
+    "permission": "confirm"
+  },
+  {
+    "id": "beth",
+    "label": "Beth",
+    "outlierId": "012",
+    "file": "library/beth.jpg",
+    "source": "6489-Beth-Side.jpg",
+    "order": 12,
+    "featured": false,
+    "permission": "confirm"
+  },
+  {
+    "id": "danielle",
+    "label": "Danielle",
+    "outlierId": "013",
+    "file": "library/danielle.jpg",
+    "source": "6488-Danielle-Front.jpg",
+    "order": 13,
+    "featured": false,
+    "permission": "confirm"
+  },
+  {
+    "id": "debs",
+    "label": "Debs",
+    "outlierId": "014",
+    "file": "library/debs.jpg",
+    "source": "6484-Debs-front.jpg",
+    "order": 14,
+    "featured": false,
+    "permission": "confirm"
+  },
+  {
+    "id": "emma",
+    "label": "Emma",
+    "outlierId": "015",
+    "file": "library/emma.jpg",
+    "source": "6494-Emma-Front.jpg",
+    "order": 15,
+    "featured": false,
+    "permission": "confirm"
+  },
+  {
+    "id": "hannah",
+    "label": "Hannah",
+    "outlierId": "016",
+    "file": "library/hannah.jpg",
+    "source": "6503-Hannah-Front.jpg",
+    "order": 16,
+    "featured": false,
+    "permission": "confirm"
+  },
+  {
+    "id": "hussain",
+    "label": "Hussain",
+    "outlierId": "017",
+    "file": "library/hussain.jpg",
+    "source": "6499-Hussain-Front.jpg",
+    "order": 17,
+    "featured": false,
+    "permission": "confirm"
+  },
+  {
+    "id": "james",
+    "label": "James",
+    "outlierId": "018",
+    "file": "library/james.jpg",
+    "source": "6505-James-Front.jpg",
+    "order": 18,
+    "featured": false,
+    "permission": "confirm"
+  },
+  {
+    "id": "jo",
+    "label": "Jo",
+    "outlierId": "019",
+    "file": "library/jo.jpg",
+    "source": "6508-Jo-Front.jpg",
+    "order": 19,
+    "featured": false,
+    "permission": "confirm"
+  },
+  {
+    "id": "jordan",
+    "label": "Jordan",
+    "outlierId": "020",
+    "file": "library/jordan.jpg",
+    "source": "6509-Jordan-Side-Front.jpg",
+    "order": 20,
+    "featured": false,
+    "permission": "confirm"
+  },
+  {
+    "id": "leah",
+    "label": "Leah",
+    "outlierId": "021",
+    "file": "library/leah.jpg",
+    "source": "6514-Leah-Front.jpg",
+    "order": 21,
+    "featured": false,
+    "permission": "confirm"
+  },
+  {
+    "id": "maria",
+    "label": "Maria",
+    "outlierId": "022",
+    "file": "library/maria.jpg",
+    "source": "6517-M-Front.jpg",
+    "order": 22,
+    "featured": false,
+    "permission": "confirm"
+  },
+  {
+    "id": "mariana",
+    "label": "Mariana",
+    "outlierId": "023",
+    "file": "library/mariana.jpg",
+    "source": "6530-Mariana-Front-0.1.jpg",
+    "order": 23,
+    "featured": false,
+    "permission": "confirm"
+  },
+  {
+    "id": "matt",
+    "label": "Matt",
+    "outlierId": "024",
+    "file": "library/matt.jpg",
+    "source": "6525-Matt-Front.jpg",
+    "order": 24,
+    "featured": false,
+    "permission": "confirm"
+  },
+  {
+    "id": "paul",
+    "label": "Paul",
+    "outlierId": "025",
+    "file": "library/paul.jpg",
+    "source": "6522-Paul-Front.jpg",
+    "order": 25,
+    "featured": false,
+    "permission": "confirm"
+  },
+  {
+    "id": "rhiannon",
+    "label": "Rhiannon",
+    "outlierId": "026",
+    "file": "library/rhiannon.jpg",
+    "source": "6521-Rhiannon-Front.jpg",
+    "order": 26,
+    "featured": false,
+    "permission": "confirm"
+  },
+  {
+    "id": "rick",
+    "label": "Rick",
+    "outlierId": "027",
+    "file": "library/rick.jpg",
+    "source": "6528-Rick-front.jpg",
+    "order": 27,
+    "featured": false,
+    "permission": "confirm"
+  },
+  {
+    "id": "sarah",
+    "label": "Sarah",
+    "outlierId": "028",
+    "file": "library/sarah.jpg",
+    "source": "6531-Sarah-Back.jpg",
+    "order": 28,
+    "featured": false,
+    "permission": "confirm"
+  },
+  {
+    "id": "shugs",
+    "label": "Shugs",
+    "outlierId": "029",
+    "file": "library/shugs.jpg",
+    "source": "6477-Shugs-front-confident.jpg",
+    "order": 29,
+    "featured": false,
+    "permission": "confirm"
+  },
+  {
+    "id": "simon",
+    "label": "Simon",
+    "outlierId": "030",
+    "file": "library/simon.jpg",
+    "source": "6472-Simon-Front.jpg",
+    "order": 30,
+    "featured": false,
+    "permission": "confirm"
+  },
+  {
+    "id": "susan",
+    "label": "Susan",
+    "outlierId": "031",
+    "file": "library/susan.jpg",
+    "source": "6470-Susan-Front-Photoshoot.jpg",
+    "order": 31,
+    "featured": false,
+    "permission": "confirm"
+  },
+  {
+    "id": "tash",
+    "label": "Tash",
+    "outlierId": "032",
+    "file": "library/tash.jpg",
+    "source": "6468-Tash-Side.jpg",
+    "order": 32,
+    "featured": false,
+    "permission": "confirm"
+  }
+]

@@ -1,4 +1,5 @@
 import { applyConfig } from '../../data/apply/config';
+import { MARKETING_EMAIL_CONSENT } from '../../data/apply/marketingConsent';
 import type {
   ApplicationAnswers,
   ApplicationSubmissionPayload,
@@ -6,7 +7,7 @@ import type {
 import { formatInternationalPhone } from './phone';
 
 /**
- * Builds the structured payload for future Netlify Function → GoHighLevel.
+ * Builds the structured payload for Netlify Function → GoHighLevel.
  * Presentation components must not call external services directly.
  */
 export function buildSubmissionPayload(
@@ -38,8 +39,11 @@ export function buildSubmissionPayload(
     }
   }
 
+  const email = answers.details.email.trim();
+  const submittedAt = new Date().toISOString();
+
   return {
-    submittedAt: new Date().toISOString(),
+    submittedAt,
     source: 'overr1de-website-apply',
     mode: applyConfig.isDevelopmentPreview ? 'development-preview' : 'live',
     personal: {
@@ -49,7 +53,7 @@ export function buildSubmissionPayload(
       ...(answers.details.location.trim()
         ? { location: answers.details.location.trim() }
         : {}),
-      email: answers.details.email.trim(),
+      email,
       phone: formatInternationalPhone(
         answers.details.phoneCountry,
         answers.details.phone,
@@ -66,6 +70,14 @@ export function buildSubmissionPayload(
     },
     conditionals,
     referral,
+    marketingConsent: {
+      // Explicit boolean — unchecked never becomes true by omission.
+      emailOptIn: answers.marketingEmailOptIn === true,
+      decidedAt: submittedAt,
+      email,
+      source: MARKETING_EMAIL_CONSENT.source,
+      wordingVersion: MARKETING_EMAIL_CONSENT.version,
+    },
   };
 }
 
@@ -73,29 +85,91 @@ export type SubmitResult =
   | { ok: true; payload: ApplicationSubmissionPayload }
   | { ok: false; error: string };
 
+export type SubmitApplicationOptions = {
+  /** Hidden honeypot value — non-empty means bot traffic. */
+  companyWebsite?: string;
+};
+
+const SUBMIT_URL = '/.netlify/functions/submit-application';
+
+function newIdempotencyKey(): string {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
+    return crypto.randomUUID();
+  }
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
 /**
- * Development preview submitter.
- * Logs the payload locally and resolves successfully without network I/O.
- * Replace the body with a Netlify Function call when GoHighLevel is connected.
+ * Submits the application via the secure Netlify Function.
+ * Development preview never claims a live CRM write.
  */
 export async function submitApplication(
   answers: ApplicationAnswers,
+  options: SubmitApplicationOptions = {},
 ): Promise<SubmitResult> {
   try {
     const payload = buildSubmissionPayload(answers);
 
-    if (import.meta.env.DEV) {
-      console.info('[apply] development preview submission', payload);
+    // Local Astro-only preview: keep offline unless Netlify Dev is serving functions.
+    // When isDevelopmentPreview is true, the Function also refuses CRM writes.
+    if (applyConfig.isDevelopmentPreview && import.meta.env.DEV) {
+      // Still exercise the Function when Netlify Dev is available.
+      // Fall through to fetch; if the Function is unreachable, soft-succeed as preview.
+      try {
+        const response = await fetch(SUBMIT_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Idempotency-Key': newIdempotencyKey(),
+          },
+          body: JSON.stringify({
+            ...payload,
+            companyWebsite: options.companyWebsite ?? '',
+          }),
+        });
+        if (response.ok) {
+          return { ok: true, payload };
+        }
+      } catch {
+        // Function not running under plain `astro dev` — preview-only success.
+      }
+      return { ok: true, payload };
     }
 
-    // Simulate a brief async boundary so the UI can show submitting state.
-    await new Promise((resolve) => setTimeout(resolve, 450));
+    const response = await fetch(SUBMIT_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Idempotency-Key': newIdempotencyKey(),
+      },
+      body: JSON.stringify({
+        ...payload,
+        companyWebsite: options.companyWebsite ?? '',
+      }),
+    });
+
+    let data: { ok?: boolean; error?: string } | null = null;
+    try {
+      data = (await response.json()) as { ok?: boolean; error?: string };
+    } catch {
+      data = null;
+    }
+
+    if (!response.ok || !data?.ok) {
+      return {
+        ok: false,
+        error:
+          typeof data?.error === 'string' && data.error
+            ? data.error
+            : 'Unable to submit your application. Please try again.',
+      };
+    }
 
     return { ok: true, payload };
   } catch {
     return {
       ok: false,
-      error: 'Unable to prepare your application. Please try again.',
+      error: 'Unable to submit your application. Please try again.',
     };
   }
 }

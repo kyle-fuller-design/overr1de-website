@@ -69,6 +69,11 @@ export type ApplicationAnswers = {
   referral: ReferralId | null;
   referralFriend: string;
   referralOther: string;
+  /**
+   * Optional marketing email opt-in. Unchecked by default.
+   * Does not block application submission when false.
+   */
+  marketingEmailOptIn: boolean;
 };
 
 /** Main questionnaire screens, conditional follow-ups, and shell / terminal states. */
@@ -122,6 +127,18 @@ export type ApplicationSubmissionPayload = {
     friendName?: string;
     otherDetail?: string;
   } | null;
+  /**
+   * Explicit marketing email consent decision for this submission.
+   * Always present. `emailOptIn: false` means no consent granted — never treat
+   * absence/unchecked as an opt-in. Bound to `email` (must match personal.email).
+   */
+  marketingConsent: {
+    emailOptIn: boolean;
+    decidedAt: string;
+    email: string;
+    source: 'overr1de-website-apply';
+    wordingVersion: string;
+  };
 };
 
 export const emptyAnswers = (): ApplicationAnswers => ({
@@ -147,4 +164,5 @@ export const emptyAnswers = (): ApplicationAnswers => ({
   referral: null,
   referralFriend: '',
   referralOther: '',
+  marketingEmailOptIn: false,
 });

@@ -88,51 +88,185 @@ type Props = {
   theme?: 'homepage' | 'standalone';
 };
 
-function ResultsEmptyState() {
+function ResultsEmptyState({ reduceMotion = false }: { reduceMotion?: boolean }) {
+  const maskId = useId().replace(/:/g, '');
+
   return (
-    <div className="relative flex min-h-[22rem] flex-1 flex-col items-center justify-center px-6 py-10 text-center lg:min-h-0">
+    <div className="pp-empty relative flex min-h-[22rem] flex-1 flex-col items-center justify-center px-6 py-10 text-center lg:min-h-0">
       <div
-        className="pointer-events-none absolute inset-4 opacity-[0.12] sm:inset-5"
+        className="pointer-events-none absolute inset-4 opacity-[0.1] sm:inset-5"
         aria-hidden="true"
         style={{
           backgroundImage: `
-            linear-gradient(to right, rgba(255,255,255,0.1) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(255,255,255,0.1) 1px, transparent 1px)
+            linear-gradient(to right, rgba(255,255,255,0.09) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(255,255,255,0.09) 1px, transparent 1px)
           `,
           backgroundSize: '28px 28px',
         }}
       />
-      <div className="relative z-[1] flex max-w-sm flex-col items-center">
-        <svg
-          width="44"
-          height="44"
-          viewBox="0 0 44 44"
-          fill="none"
+      <div className="relative z-[1] flex max-w-md flex-col items-center">
+        <div
+          className={`pp-empty-viz text-ice ${reduceMotion ? 'is-static' : ''}`}
           aria-hidden="true"
-          className="text-ice"
         >
-          <path
-            d="M6 12v22h32"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="square"
-            strokeLinejoin="miter"
-          />
-          <path
-            d="M12 18l8 6 7-5 9 10"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="square"
-            strokeLinejoin="miter"
-          />
-        </svg>
-        <h3 className="mt-6 font-display-section text-[clamp(1.15rem,2.2vw,1.5rem)] leading-[1.05] tracking-[-0.02em] text-white uppercase">
-          Your shred starts here.
-        </h3>
-        <p className="mt-3.5 font-body text-[0.875rem] leading-relaxed text-white/45 sm:text-[0.9375rem]">
-          Complete your details to see your estimated timeline.
+          <svg
+            className="pp-empty-svg"
+            viewBox="0 0 220 120"
+            fill="none"
+            width="220"
+            height="120"
+          >
+            <defs>
+              <mask
+                id={maskId}
+                maskUnits="userSpaceOnUse"
+                x="0"
+                y="0"
+                width="220"
+                height="120"
+              >
+                <path
+                  className="pp-empty-mask"
+                  d="M12 28 C52 28 68 46 98 64 C128 82 150 98 208 108"
+                  pathLength={100}
+                  stroke="#fff"
+                  strokeWidth="8"
+                  strokeLinecap="round"
+                  fill="none"
+                />
+              </mask>
+            </defs>
+            {/* Single stylised trajectory — descends toward the right */}
+            <path
+              className="pp-empty-path"
+              d="M12 28 C52 28 68 46 98 64 C128 82 150 98 208 108"
+              pathLength={100}
+              stroke="currentColor"
+              strokeWidth="2.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              mask={`url(#${maskId})`}
+            />
+          </svg>
+        </div>
+
+        <p className="mt-6 max-w-sm font-body text-[0.875rem] leading-relaxed text-white/45 sm:text-[0.9375rem]">
+          Complete your details to reveal your estimated timeline.
         </p>
       </div>
+
+      <style>{`
+        .pp-empty-viz {
+          width: min(19.375rem, 80%);
+          height: auto;
+          aspect-ratio: 220 / 120;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .pp-empty-svg {
+          width: 100%;
+          height: 100%;
+          overflow: visible;
+        }
+
+        .pp-empty-path {
+          fill: none;
+          stroke-dasharray: 3.2 7.2;
+          opacity: 0.94;
+        }
+
+        .pp-empty-mask {
+          fill: none;
+          stroke-dasharray: 100;
+          stroke-dashoffset: 0;
+        }
+
+        .pp-empty-viz:not(.is-static) .pp-empty-mask {
+          animation: pp-empty-reveal 5.6s cubic-bezier(0.4, 0.05, 0.2, 1) infinite;
+        }
+
+        .pp-empty-viz:not(.is-static) .pp-empty-path {
+          animation: pp-empty-pulse 5.6s cubic-bezier(0.4, 0.05, 0.2, 1) infinite;
+        }
+
+        .pp-empty-viz:not(.is-static) .pp-empty-svg {
+          transform-origin: center;
+          animation: pp-empty-settle 5.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        }
+
+        /* Mask stroke reveals the dotted path left → right */
+        @keyframes pp-empty-reveal {
+          0% {
+            stroke-dashoffset: 100;
+          }
+          40% {
+            stroke-dashoffset: 0;
+          }
+          78% {
+            stroke-dashoffset: 0;
+          }
+          78.01%,
+          100% {
+            stroke-dashoffset: 100;
+          }
+        }
+
+        @keyframes pp-empty-pulse {
+          0%,
+          8% {
+            opacity: 0.4;
+          }
+          40%,
+          72% {
+            opacity: 0.96;
+          }
+          86%,
+          100% {
+            opacity: 0;
+          }
+        }
+
+        @keyframes pp-empty-settle {
+          0%,
+          12% {
+            transform: translate3d(0, 5px, 0);
+          }
+          42%,
+          72% {
+            transform: translate3d(0, 0, 0);
+          }
+          88%,
+          100% {
+            transform: translate3d(0, 2px, 0);
+          }
+        }
+
+        .pp-empty-viz.is-static .pp-empty-mask {
+          stroke-dashoffset: 0;
+        }
+        .pp-empty-viz.is-static .pp-empty-path {
+          opacity: 0.94;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .pp-empty-viz:not(.is-static) .pp-empty-mask,
+          .pp-empty-viz:not(.is-static) .pp-empty-path,
+          .pp-empty-viz:not(.is-static) .pp-empty-svg {
+            animation: none !important;
+          }
+          .pp-empty-viz:not(.is-static) .pp-empty-mask {
+            stroke-dashoffset: 0;
+          }
+          .pp-empty-viz:not(.is-static) .pp-empty-path {
+            opacity: 0.94;
+          }
+          .pp-empty-viz:not(.is-static) .pp-empty-svg {
+            transform: none;
+          }
+        }
+      `}</style>
     </div>
   );
 }
@@ -836,14 +970,14 @@ export default function PhysiqueProjectionTool({
                 : 'lg:border-0 lg:bg-obsidian'
             }`}
           >
-            {isStandalone && autoCalculate && !resultsRevealed && !showAssessment ? (
+            {autoCalculate && !resultsRevealed && !showAssessment ? (
               <div
                 key="empty"
                 className={`flex min-h-0 flex-1 flex-col ${
                   !reduceMotion ? 'pp-results-crossfade' : ''
                 }`}
               >
-                <ResultsEmptyState />
+                <ResultsEmptyState reduceMotion={reduceMotion} />
               </div>
             ) : showAssessment ? (
               <div
@@ -1067,7 +1201,7 @@ export default function PhysiqueProjectionTool({
                     </h3>
                     <div className="mt-4">
                       <a
-                        href="/apply"
+                        href="/apply/"
                         className="group btn-ice-fill inline-flex w-full items-center rounded-sm bg-ice px-7 py-3.5 font-body text-[0.8125rem] font-semibold tracking-[0.04em] text-obsidian uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ice md:px-9 md:py-4"
                       >
                         <span className="btn-ice-fill__label relative flex w-full items-center justify-center whitespace-nowrap">
@@ -1090,7 +1224,7 @@ export default function PhysiqueProjectionTool({
                 ) : (
                   <div>
                     <a
-                      href="/apply"
+                      href="/apply/"
                       className="group btn-ice-fill inline-flex w-full items-center rounded-sm bg-ice px-7 py-3.5 font-body text-[0.8125rem] font-semibold tracking-[0.04em] text-obsidian uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ice md:px-9 md:py-4"
                     >
                       <span className="btn-ice-fill__label relative flex w-full items-center justify-center whitespace-nowrap">

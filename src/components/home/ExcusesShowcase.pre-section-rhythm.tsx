@@ -208,7 +208,7 @@ export default function ExcusesShowcase({ items }: Props) {
         </div>
 
         <div className="col-start-1 row-start-3 mt-8 min-w-0 self-end">
-          <a href="/apply" className={`${ctaClassName} w-full sm:w-auto`}>
+          <a href="/apply/" className={`${ctaClassName} w-full sm:w-auto`}>
             {ctaInner}
           </a>
         </div>

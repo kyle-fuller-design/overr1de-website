@@ -3,6 +3,7 @@ import '../../styles/global.css';
 import SiteHeader from './SiteHeader.astro';
 import SiteFooter from './SiteFooter.astro';
 import { site } from '../../data/site';
+import { canonicalUrl } from '../../lib/paths';
 
 interface Props {
   title?: string;
@@ -19,7 +20,7 @@ const {
   showFooter = true,
 } = Astro.props;
 
-const canonical = new URL(Astro.url.pathname, site.url).toString();
+const canonical = canonicalUrl(site.url, Astro.url.pathname);
 ---
 
 <!doctype html>

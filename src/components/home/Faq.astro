@@ -44,6 +44,13 @@ import { faqs } from '../../data/faqs';
   .faq-section {
     --faq-eyebrow: rgba(8, 9, 11, 0.45);
     --faq-heading: #08090b;
+    /* Darker teal for contrast on Ivory mobile surface */
+    --faq-accent: #0a8a86;
+    --faq-divider: rgba(8, 9, 11, 0.1);
+    --faq-number: rgba(8, 9, 11, 0.4);
+    --faq-question: #08090b;
+    --faq-icon: rgba(8, 9, 11, 0.45);
+    --faq-answer: #2a2c30;
   }
 
   .faq-eyebrow {
@@ -59,11 +66,212 @@ import { faqs } from '../../data/faqs';
     .faq-section {
       --faq-eyebrow: rgba(255, 255, 255, 0.55);
       --faq-heading: #ffffff;
+      --faq-accent: #59fffc;
+      --faq-divider: rgba(255, 255, 255, 0.12);
+      --faq-number: rgba(255, 255, 255, 0.4);
+      --faq-question: #ffffff;
+      --faq-icon: rgba(255, 255, 255, 0.55);
+      --faq-answer: rgba(255, 255, 255, 0.7);
     }
 
     .faq-heading {
       /* Sized so "YOUR QUESTIONS." stays one line inside the 5-col rail */
       font-size: clamp(1.95rem, 2.5vw, 2.35rem);
+    }
+  }
+
+  /*
+    Accordion styles must be :global — FaqAccordion is a React island
+    and does not receive Astro scoped attributes.
+  */
+  .faq-section :global(.faq-accordion) {
+    border-bottom: 1px solid var(--faq-divider);
+  }
+
+  .faq-section :global(.faq-item) {
+    border-top: 1px solid var(--faq-divider);
+    transition: border-color 180ms ease;
+  }
+
+  .faq-section :global(.faq-item.is-open) {
+    border-top-color: var(--faq-accent);
+  }
+
+  .faq-section :global(.faq-trigger) {
+    display: flex;
+    width: 100%;
+    cursor: pointer;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 1.5rem;
+    text-align: left;
+    background: transparent;
+    border: 0;
+  }
+
+  @media (min-width: 768px) {
+    .faq-section :global(.faq-trigger) {
+      padding-block: 1.75rem;
+    }
+  }
+
+  .faq-section :global(.faq-trigger:focus-visible) {
+    outline: 2px solid var(--faq-accent);
+    outline-offset: 4px;
+  }
+
+  .faq-section :global(.faq-trigger__copy) {
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .faq-section :global(.faq-trigger__copy) {
+      gap: 1.25rem;
+    }
+  }
+
+  .faq-section :global(.faq-trigger__index) {
+    flex-shrink: 0;
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    color: var(--faq-number);
+    transition: color 180ms ease;
+  }
+
+  .faq-section :global(.faq-trigger__question) {
+    font-family: var(--font-body);
+    font-weight: 550;
+    font-variation-settings: "wght" 550;
+    letter-spacing: -0.012em;
+    font-size: 1.0625rem;
+    line-height: 1.375;
+    color: var(--faq-question);
+    transition: color 180ms ease;
+  }
+
+  @media (min-width: 768px) {
+    .faq-section :global(.faq-trigger__question) {
+      font-size: 1.1875rem;
+      line-height: 1.35;
+    }
+  }
+
+  .faq-section :global(.faq-trigger__icon) {
+    display: inline-flex;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: 0.25rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    color: var(--faq-icon);
+    transition: color 180ms ease;
+  }
+
+  .faq-section :global(.faq-trigger__icon-bar) {
+    transform-origin: center;
+    transition:
+      opacity 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .faq-section :global(.faq-item.is-open .faq-trigger__icon-bar--v) {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .faq-section :global(.faq-item:not(.is-open) .faq-trigger:hover .faq-trigger__index),
+    .faq-section :global(.faq-item:not(.is-open) .faq-trigger:hover .faq-trigger__question),
+    .faq-section :global(.faq-item:not(.is-open) .faq-trigger:hover .faq-trigger__icon) {
+      color: var(--faq-accent);
+    }
+  }
+
+  .faq-section :global(.faq-item.is-open .faq-trigger__index),
+  .faq-section :global(.faq-item.is-open .faq-trigger__question),
+  .faq-section :global(.faq-item.is-open .faq-trigger__icon),
+  .faq-section :global(.faq-trigger:focus-visible .faq-trigger__index),
+  .faq-section :global(.faq-trigger:focus-visible .faq-trigger__question),
+  .faq-section :global(.faq-trigger:focus-visible .faq-trigger__icon) {
+    color: var(--faq-accent);
+  }
+
+  .faq-section :global(.faq-panel) {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .faq-section :global(.faq-panel.is-open) {
+    grid-template-rows: 1fr;
+  }
+
+  .faq-section :global(.faq-panel__clip) {
+    overflow: hidden;
+  }
+
+  .faq-section :global(.faq-panel__inner) {
+    max-width: 42rem;
+    padding-left: 2.25rem;
+    padding-bottom: 0;
+    transition: padding-bottom 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (min-width: 768px) {
+    .faq-section :global(.faq-panel__inner) {
+      padding-left: 3rem;
+    }
+  }
+
+  .faq-section :global(.faq-panel.is-open .faq-panel__inner) {
+    padding-bottom: 1.75rem;
+  }
+
+  @media (min-width: 768px) {
+    .faq-section :global(.faq-panel.is-open .faq-panel__inner) {
+      padding-bottom: 2rem;
+    }
+  }
+
+  .faq-section :global(.faq-panel__answer) {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--faq-answer);
+    opacity: 0;
+    transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (min-width: 768px) {
+    .faq-section :global(.faq-panel__answer) {
+      font-size: 1.0625rem;
+      line-height: 1.7;
+    }
+  }
+
+  .faq-section :global(.faq-panel.is-open .faq-panel__answer) {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .faq-section :global(.faq-item),
+    .faq-section :global(.faq-trigger__index),
+    .faq-section :global(.faq-trigger__question),
+    .faq-section :global(.faq-trigger__icon),
+    .faq-section :global(.faq-trigger__icon-bar),
+    .faq-section :global(.faq-panel),
+    .faq-section :global(.faq-panel__inner),
+    .faq-section :global(.faq-panel__answer) {
+      transition: none;
     }
   }
 </style>

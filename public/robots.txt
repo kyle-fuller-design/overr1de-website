@@ -2,5 +2,7 @@
 # Sitemap is maintained for launch readiness; robots still disallow crawl.
 User-agent: *
 Disallow: /
+# Keep coaches unpublished even after the site-wide crawl block is lifted.
+Disallow: /coaches/
 
 Sitemap: https://overr1de.com/sitemap.xml

@@ -1,17 +1,17 @@
 ---
 import Button from '../ui/Button.astro';
 import Container from '../ui/Container.astro';
-import { site } from '../../data/site';
 ---
 
-<section class="bg-ice text-obsidian" aria-labelledby="final-cta-heading" data-nav-surface="light">
+<section class="final-cta bg-ice text-obsidian" aria-labelledby="final-cta-heading" data-nav-surface="light">
   <Container class="py-[clamp(5.5rem,14vw,11rem)]">
     <div class="mx-auto max-w-4xl text-center">
       <h2
         id="final-cta-heading"
-        class="font-display text-[clamp(2.75rem,8vw,6.5rem)] leading-[0.9] tracking-[-0.04em] text-obsidian"
+        class="final-cta__headline font-display text-[clamp(2.75rem,8vw,6.5rem)] leading-[0.9] tracking-[-0.04em] text-obsidian"
       >
-        {site.tagline}
+        <span class="final-cta__line">OUTLIERS</span>
+        <span class="final-cta__line">DON'T SETTLE.</span>
       </h2>
 
       <p
@@ -21,10 +21,24 @@ import { site } from '../../data/site';
       </p>
 
       <div class="mt-10 md:mt-14">
-        <Button href="/apply" variant="onIce" arrow>
+        <Button href="/apply/" variant="onIce" arrow>
           Start your transformation
         </Button>
       </div>
     </div>
   </Container>
 </section>
+
+<style>
+  .final-cta__headline {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.06em;
+  }
+
+  .final-cta__line {
+    display: block;
+    white-space: nowrap;
+  }
+</style>

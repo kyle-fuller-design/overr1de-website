@@ -141,8 +141,8 @@ export default function ExperienceShowcase({ features }: Props) {
         {/* Desktop: CTA sits under the accordion, not below the tall device column */}
         <div className="mt-7 hidden lg:mt-8 lg:block">
           <a
-            href="/online-coaching"
-            className="group inline-flex items-center justify-center gap-3 rounded-sm border border-obsidian/25 bg-transparent px-7 py-3.5 font-body text-[0.8125rem] font-semibold tracking-[0.04em] text-obsidian uppercase transition-[color,background-color,border-color] duration-[var(--duration-hover)] ease-[var(--ease-out)] hover:border-obsidian hover:bg-obsidian hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-obsidian md:px-9 md:py-4"
+            href="/online-coaching/"
+            className="group inline-flex items-center justify-center gap-3 rounded-sm border border-obsidian bg-transparent px-7 py-3.5 font-body text-[0.8125rem] font-semibold tracking-[0.04em] text-obsidian uppercase transition-[color,background-color,border-color] duration-200 ease-[var(--ease-out)] hover:border-obsidian hover:bg-obsidian hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-obsidian md:px-9 md:py-4"
           >
             <span className="inline-flex items-center gap-3">
               Explore online coaching
@@ -285,8 +285,8 @@ export default function ExperienceShowcase({ features }: Props) {
 
             <div className="mt-6 lg:hidden">
               <a
-                href="/online-coaching"
-                className="group inline-flex w-full items-center justify-center gap-3 rounded-sm border border-obsidian/25 bg-transparent px-7 py-3.5 font-body text-[0.8125rem] font-semibold tracking-[0.04em] text-obsidian uppercase transition-[color,background-color,border-color] duration-[var(--duration-hover)] ease-[var(--ease-out)] hover:border-obsidian hover:bg-obsidian hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-obsidian sm:w-auto"
+                href="/online-coaching/"
+                className="group inline-flex w-full items-center justify-center gap-3 rounded-sm border border-obsidian bg-transparent px-7 py-3.5 font-body text-[0.8125rem] font-semibold tracking-[0.04em] text-obsidian uppercase transition-[color,background-color,border-color] duration-200 ease-[var(--ease-out)] hover:border-obsidian hover:bg-obsidian hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-obsidian sm:w-auto"
               >
                 <span className="inline-flex items-center gap-3">
                   Explore online coaching

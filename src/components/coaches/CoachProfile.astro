@@ -1,0 +1,279 @@
+---
+import { Image } from 'astro:assets';
+import Container from '../ui/Container.astro';
+import type { CoachPageContent } from '../../data/coaches';
+
+interface Props {
+  coach: CoachPageContent;
+  /** Alternating surface for visual rhythm */
+  surface?: 'dark' | 'light';
+  /** Flip media / copy columns on desktop */
+  flip?: boolean;
+}
+
+const { coach, surface = 'dark', flip = false } = Astro.props;
+const isLight = surface === 'light';
+const sectionId = `coach-${coach.slug}`;
+const hasTransformation = Boolean(coach.photos.before && coach.photos.after);
+const hasLifestyle = Boolean(coach.photos.lifestyle);
+const hasCoaching = Boolean(coach.photos.coaching);
+const hasPortrait = Boolean(coach.photos.portrait);
+const hasAnyPhoto = hasPortrait || hasTransformation || hasLifestyle || hasCoaching;
+---
+
+<section
+  id={sectionId}
+  class:list={[
+    'coach-profile',
+    isLight ? 'bg-ivory text-obsidian' : 'bg-obsidian text-white',
+  ]}
+  aria-labelledby={`${sectionId}-heading`}
+  data-nav-surface={isLight ? 'light' : 'dark'}
+>
+  <Container class="py-[clamp(4.5rem,10vw,8.5rem)]">
+    <div
+      class:list={[
+        'grid items-start gap-10 lg:grid-cols-12 lg:gap-12 xl:gap-16',
+        flip ? 'lg:[direction:rtl]' : '',
+      ]}
+    >
+      <!-- Copy -->
+      <div class:list={['min-w-0 lg:col-span-5', flip ? 'lg:[direction:ltr]' : '']}>
+        <p
+          class:list={[
+            'mb-3 font-body text-[0.6875rem] font-medium tracking-[0.18em] uppercase md:text-[0.75rem] md:tracking-[0.2em]',
+            isLight ? 'text-obsidian/50' : 'text-white/50',
+          ]}
+        >
+          {coach.eyebrow}
+        </p>
+        <h2
+          id={`${sectionId}-heading`}
+          class:list={[
+            'font-display-section text-[clamp(2.35rem,5.5vw,4.25rem)] leading-[0.92] tracking-[-0.035em]',
+            isLight ? 'text-obsidian' : 'text-white',
+          ]}
+        >
+          {coach.name}
+        </h2>
+        <p
+          class:list={[
+            'mt-3 font-body text-[0.8125rem] font-medium tracking-[0.08em] uppercase',
+            isLight ? 'text-obsidian/55' : 'text-ice',
+          ]}
+        >
+          {coach.role}
+        </p>
+
+        {
+          coach.highlights?.length ? (
+            <ul
+              class:list={[
+                'mt-5 flex flex-wrap gap-x-4 gap-y-2 border-t pt-5',
+                isLight ? 'border-obsidian/12' : 'border-white/12',
+              ]}
+              role="list"
+            >
+              {coach.highlights.map((item) => (
+                <li
+                  class:list={[
+                    'font-body text-[0.75rem] font-semibold tracking-[0.1em] uppercase',
+                    isLight ? 'text-obsidian' : 'text-white',
+                  ]}
+                >
+                  <span class:list={['mr-2', isLight ? 'text-obsidian/35' : 'text-ice']}>/</span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+          ) : null
+        }
+
+        <p
+          class:list={[
+            'mt-6 max-w-md font-body text-[1.0625rem] leading-[1.65] md:mt-7 md:text-[1.125rem] md:leading-[1.7]',
+            isLight ? 'text-obsidian/75' : 'text-white/75',
+          ]}
+        >
+          {coach.lead}
+        </p>
+
+        <div class="mt-7 space-y-4 md:mt-8 md:space-y-5">
+          {
+            coach.story.map((paragraph) => (
+              <p
+                class:list={[
+                  'max-w-md font-body text-[0.9875rem] leading-[1.65] md:text-[1.0625rem] md:leading-[1.7]',
+                  isLight ? 'text-obsidian/68' : 'text-white/60',
+                ]}
+              >
+                {paragraph}
+              </p>
+            ))
+          }
+        </div>
+
+        <div
+          class:list={[
+            'mt-9 border-t pt-7 md:mt-10 md:pt-8',
+            isLight ? 'border-obsidian/12' : 'border-white/12',
+          ]}
+        >
+          <h3
+            class:list={[
+              'font-body text-[0.6875rem] font-medium tracking-[0.16em] uppercase',
+              isLight ? 'text-obsidian/45' : 'text-white/45',
+            ]}
+          >
+            {coach.philosophyHeading}
+          </h3>
+          <p
+            class:list={[
+              'mt-3 max-w-md font-body text-[0.9875rem] leading-[1.65] md:text-[1.0625rem]',
+              isLight ? 'text-obsidian/70' : 'text-white/65',
+            ]}
+          >
+            {coach.philosophy}
+          </p>
+          {
+            coach.philosophyStatus === 'pending-approval' ? (
+              <p
+                class:list={[
+                  'mt-3 font-body text-[0.75rem] tracking-[0.04em]',
+                  isLight ? 'text-obsidian/40' : 'text-white/35',
+                ]}
+              >
+                Full coaching philosophy pending approval.
+              </p>
+            ) : null
+          }
+        </div>
+      </div>
+
+      <!-- Media -->
+      <div class:list={['min-w-0 lg:col-span-7', flip ? 'lg:[direction:ltr]' : '']}>
+        {
+          hasAnyPhoto ? (
+            <div class="coach-media grid gap-3 sm:gap-4">
+              {hasPortrait ? (
+                <figure class="m-0 w-full max-w-[13.5rem] overflow-hidden sm:max-w-[15rem]">
+                  <Image
+                    src={coach.photos.portrait!.src}
+                    alt={coach.photos.portrait!.alt}
+                    widths={[320, 480, 640]}
+                    sizes="(max-width: 640px) 54vw, 15rem"
+                    class="aspect-square w-full object-cover object-top"
+                    loading="lazy"
+                  />
+                </figure>
+              ) : null}
+
+              {hasTransformation ? (
+                <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                  <figure class="m-0 overflow-hidden">
+                    <Image
+                      src={coach.photos.before!.src}
+                      alt={coach.photos.before!.alt}
+                      widths={[320, 480, 720]}
+                      sizes="(max-width: 1023px) 45vw, 22vw"
+                      class="aspect-[3/4] h-full w-full object-cover"
+                      loading="lazy"
+                    />
+                    <figcaption
+                      class:list={[
+                        'mt-2 font-body text-[0.6875rem] tracking-[0.14em] uppercase',
+                        isLight ? 'text-obsidian/40' : 'text-white/40',
+                      ]}
+                    >
+                      Before
+                    </figcaption>
+                  </figure>
+                  <figure class="m-0 overflow-hidden">
+                    <Image
+                      src={coach.photos.after!.src}
+                      alt={coach.photos.after!.alt}
+                      widths={[320, 480, 720]}
+                      sizes="(max-width: 1023px) 45vw, 22vw"
+                      class="aspect-[3/4] h-full w-full object-cover"
+                      loading="lazy"
+                    />
+                    <figcaption
+                      class:list={[
+                        'mt-2 font-body text-[0.6875rem] tracking-[0.14em] uppercase',
+                        isLight ? 'text-obsidian/40' : 'text-white/40',
+                      ]}
+                    >
+                      After
+                    </figcaption>
+                  </figure>
+                </div>
+              ) : null}
+
+              {(hasLifestyle || hasCoaching) && (
+                <div
+                  class:list={[
+                    'grid gap-3 sm:gap-4',
+                    hasLifestyle && hasCoaching ? 'sm:grid-cols-2' : '',
+                  ]}
+                >
+                  {hasLifestyle ? (
+                    <figure class="m-0 overflow-hidden">
+                      <Image
+                        src={coach.photos.lifestyle!.src}
+                        alt={coach.photos.lifestyle!.alt}
+                        widths={[480, 720, 960]}
+                        sizes="(max-width: 1023px) 92vw, 28vw"
+                        class="aspect-[4/5] h-full w-full object-cover object-top"
+                        loading="lazy"
+                      />
+                    </figure>
+                  ) : null}
+                  {hasCoaching ? (
+                    <figure class="m-0 overflow-hidden">
+                      <Image
+                        src={coach.photos.coaching!.src}
+                        alt={coach.photos.coaching!.alt}
+                        widths={[480, 720, 960]}
+                        sizes="(max-width: 1023px) 92vw, 28vw"
+                        class="aspect-[4/5] h-full w-full object-cover object-[center_20%]"
+                        loading="lazy"
+                      />
+                    </figure>
+                  ) : null}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div
+              class:list={[
+                'relative flex min-h-[22rem] flex-col justify-between overflow-hidden p-7 md:min-h-[28rem] md:p-9',
+                isLight ? 'bg-obsidian text-white' : 'bg-[#141618] text-white',
+              ]}
+            >
+              <div
+                class="pointer-events-none absolute inset-0 opacity-[0.14]"
+                aria-hidden="true"
+                style={`background-image:
+                  linear-gradient(to right, rgba(255,255,255,0.12) 1px, transparent 1px),
+                  linear-gradient(to bottom, rgba(255,255,255,0.12) 1px, transparent 1px);
+                  background-size: 28px 28px;`}
+              />
+              <p class="relative z-[1] font-body text-[0.6875rem] tracking-[0.16em] text-white/40 uppercase">
+                Photography pending
+              </p>
+              <div class="relative z-[1]">
+                <p class="font-display-section text-[clamp(2rem,4vw,3.25rem)] leading-[0.92] text-white">
+                  {coach.name.split(' ')[0]}.
+                </p>
+                <p class="mt-4 max-w-sm font-body text-[0.9375rem] leading-relaxed text-white/50">
+                  {coach.photosPendingNote ??
+                    'Approved coach photography will be added here once cleared.'}
+                </p>
+              </div>
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </Container>
+</section>

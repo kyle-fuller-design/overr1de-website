@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { PersonalDetails, ReferralId } from '../../data/apply/types';
 import { applyConfig } from '../../data/apply/config';
+import { MARKETING_EMAIL_CONSENT } from '../../data/apply/marketingConsent';
 import { referralOptions } from '../../data/apply/questions';
 import { validateDetails, type FieldErrors } from '../../lib/apply/validation';
 import PhoneField from './PhoneField';
@@ -16,6 +17,12 @@ type Props = {
     referralFriend?: string;
     referralOther?: string;
   }) => void;
+  /** Optional marketing email opt-in — unchecked by default; not required to submit. */
+  marketingEmailOptIn: boolean;
+  onMarketingEmailOptInChange: (value: boolean) => void;
+  /** Spam honeypot — must stay empty. */
+  companyWebsite: string;
+  onCompanyWebsiteChange: (value: string) => void;
 };
 
 type TouchedField =
@@ -67,6 +74,10 @@ export default function DetailsFields({
   referralFriend,
   referralOther,
   onReferralChange,
+  marketingEmailOptIn,
+  onMarketingEmailOptInChange,
+  companyWebsite,
+  onCompanyWebsiteChange,
 }: Props) {
   const [touched, setTouched] = useState<Partial<Record<TouchedField, boolean>>>({});
 
@@ -84,7 +95,24 @@ export default function DetailsFields({
     touched[field] ? errors[key] : undefined;
 
   return (
-    <div className="space-y-5">
+    <div className="relative space-y-5">
+      {/* Honeypot — hidden from assistive tech and sighted users */}
+      <div
+        className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
+        aria-hidden="true"
+      >
+        <label htmlFor="apply-company-website">Company website</label>
+        <input
+          id="apply-company-website"
+          name="companyWebsite"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={companyWebsite}
+          onChange={(e) => onCompanyWebsiteChange(e.target.value)}
+        />
+      </div>
+
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="apply-first-name" className={labelClass}>
@@ -282,6 +310,23 @@ export default function DetailsFields({
         </a>
         .
       </p>
+
+      <label
+        htmlFor="apply-marketing-email-opt-in"
+        className="flex cursor-pointer items-start gap-3 pt-1"
+      >
+        <input
+          id="apply-marketing-email-opt-in"
+          name="marketingEmailOptIn"
+          type="checkbox"
+          checked={marketingEmailOptIn}
+          onChange={(e) => onMarketingEmailOptInChange(e.target.checked)}
+          className="mt-0.5 size-4 shrink-0 cursor-pointer rounded-sm border border-white/25 bg-[#141618] accent-[#59FFFC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ice"
+        />
+        <span className="font-body text-[0.75rem] leading-relaxed text-white/55">
+          {MARKETING_EMAIL_CONSENT.wording}
+        </span>
+      </label>
     </div>
   );
 }

@@ -123,7 +123,7 @@ export default function ExcusesShowcase({ items }: Props) {
 
           <div className="mt-8 hidden lg:block">
             <a
-              href="/apply"
+              href="/apply/"
               className="group btn-ice-fill inline-flex items-center justify-center gap-3 rounded-sm bg-ice px-7 py-3.5 font-body text-[0.8125rem] font-semibold tracking-[0.04em] text-obsidian uppercase md:px-9 md:py-4"
             >
               <span className="btn-ice-fill__label inline-flex items-center gap-3">
@@ -190,7 +190,7 @@ export default function ExcusesShowcase({ items }: Props) {
 
           <div className="mt-6 lg:hidden">
             <a
-              href="/apply"
+              href="/apply/"
               className="group btn-ice-fill inline-flex w-full items-center justify-center gap-3 rounded-sm bg-ice px-7 py-3.5 font-body text-[0.8125rem] font-semibold tracking-[0.04em] text-obsidian uppercase sm:w-auto"
             >
               <span className="btn-ice-fill__label inline-flex items-center gap-3">

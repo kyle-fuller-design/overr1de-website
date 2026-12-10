@@ -1,103 +1,265 @@
 ---
-import { Image } from 'astro:assets';
-import logo from '../../assets/brand/overr1de-logo-long.png';
-import { contact, footerNav, legalLinks } from '../../data/footer';
+import { footerNav, legalLinks, socialProfiles } from '../../data/footer';
 import { site } from '../../data/site';
 
 const year = new Date().getFullYear();
+
+const socialIcons: Record<(typeof socialProfiles)[number]['id'], string> = {
+  facebook:
+    'M14.5 8.25h-1.55c-.18 0-.38.23-.38.57v1.48h1.93l-.25 2.07h-1.68V19h-2.27v-6.63H9.1v-2.07h1.32V9.05c0-1.38.91-2.55 2.48-2.55H14.5v1.75Z',
+  instagram:
+    'M12 7.35A4.65 4.65 0 1 0 12 16.65 4.65 4.65 0 0 0 12 7.35Zm0 7.67a3.02 3.02 0 1 1 0-6.04 3.02 3.02 0 0 1 0 6.04Zm5.45-7.92a1.09 1.09 0 1 1-2.18 0 1.09 1.09 0 0 1 2.18 0ZM12 4.4c-2.17 0-2.44.01-3.29.05-.85.04-1.43.17-1.94.37-.52.2-.96.47-1.4.91-.44.44-.71.88-.91 1.4-.2.51-.33 1.09-.37 1.94C4.41 9.56 4.4 9.83 4.4 12s.01 2.44.05 3.29c.04.85.17 1.43.37 1.94.2.52.47.96.91 1.4.44.44.88.71 1.4.91.51.2 1.09.33 1.94.37.85.04 1.12.05 3.29.05s2.44-.01 3.29-.05c.85-.04 1.43-.17 1.94-.37.52-.2.96-.47 1.4-.91.44-.44.71-.88.91-1.4.2-.51.33-1.09.37-1.94.04-.85.05-1.12.05-3.29s-.01-2.44-.05-3.29c-.04-.85-.17-1.43-.37-1.94a3.78 3.78 0 0 0-.91-1.4 3.78 3.78 0 0 0-1.4-.91c-.51-.2-1.09-.33-1.94-.37C14.44 4.41 14.17 4.4 12 4.4Zm0 1.44c2.13 0 2.38.01 3.22.05.78.03 1.2.16 1.48.27.37.14.64.32.92.6.28.28.46.55.6.92.11.28.24.7.27 1.48.04.84.05 1.09.05 3.22s-.01 2.38-.05 3.22c-.03.78-.16 1.2-.27 1.48-.14.37-.32.64-.6.92-.28.28-.55.46-.92.6-.28.11-.7.24-1.48.27-.84.04-1.09.05-3.22.05s-2.38-.01-3.22-.05c-.78-.03-1.2-.16-1.48-.27a2.47 2.47 0 0 1-.92-.6 2.47 2.47 0 0 1-.6-.92c-.11-.28-.24-.7-.27-1.48-.04-.84-.05-1.09-.05-3.22s.01-2.38.05-3.22c.03-.78.16-1.2.27-1.48.14-.37.32-.64.6-.92.28-.28.55-.46.92-.6.28-.11.7-.24 1.48-.27.84-.04 1.09-.05 3.22-.05Z',
+  tiktok:
+    'M16.85 9.2a5 5 0 0 1-2.88-.9v5.32a4.22 4.22 0 1 1-3.6-4.17v1.8a2.43 2.43 0 1 0 1.76 2.34V5.35h1.84c.15 1.59 1.28 2.92 2.88 3.4V9.2Z',
+};
 ---
 
-<footer class="bg-obsidian text-white" data-nav-surface="dark">
-  <div class="mx-auto max-w-[var(--container-max)] px-[var(--gutter)] pt-14 pb-10 md:pt-16 md:pb-12">
-    <div class="grid gap-10 md:grid-cols-12 md:gap-10 lg:gap-14">
-      <div class="md:col-span-5 lg:col-span-5">
-        <a href="/" class="inline-flex" aria-label={`${site.name} home`}>
-          <Image
-            src={logo}
-            alt={site.name}
-            class="h-5 w-auto md:h-[1.375rem]"
-            widths={[320, 640, 960]}
-            sizes="180px"
-            loading="lazy"
-          />
-        </a>
-        <p
-          class="mt-6 max-w-xs border-l-2 border-ice pl-4 font-display text-[0.75rem] tracking-[0.2em] text-white md:mt-8 md:text-[0.8125rem] md:tracking-[0.22em]"
-        >
-          {site.tagline}
-        </p>
-        <p class="mt-6 max-w-sm font-body text-[0.9375rem] leading-relaxed text-white/55">
-          {site.description}
-        </p>
-      </div>
+<footer class="site-footer bg-obsidian text-white" data-nav-surface="dark">
+  {/* Same container + gutter as SiteHeader */}
+  <div class="site-footer__inner mx-auto max-w-[var(--container-max)] px-[var(--gutter)] pt-9 pb-8 md:pt-11 md:pb-9">
+    <div class="site-footer__stage">
+      <p
+        class="site-footer__watermark font-display-hero"
+        data-footer-watermark
+        aria-hidden="true"
+      >
+        OUTLIERS
+      </p>
 
-      <div class="md:col-span-3 lg:col-span-3">
-        <p class="font-body text-[0.6875rem] tracking-[0.16em] text-white/40 uppercase">Explore</p>
-        <ul class="mt-5 space-y-3">
+      <div
+        class="site-footer__main relative z-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between sm:gap-8"
+      >
+        <nav
+          class="site-footer__nav flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2.5 md:gap-x-7 lg:gap-x-9"
+          aria-label="Footer"
+        >
           {
             footerNav.map((item) => (
-              <li>
-                <a
-                  href={item.href}
-                  class="font-body text-[0.9375rem] text-white/75 transition-colors hover:text-ice"
-                >
-                  {item.label}
-                </a>
-              </li>
+              <a
+                href={item.href}
+                class="site-footer__link font-body text-[0.8125rem] font-medium tracking-[0.06em] uppercase"
+              >
+                {item.label}
+              </a>
             ))
           }
-        </ul>
-      </div>
+        </nav>
 
-      <div class="md:col-span-4 lg:col-span-4">
-        <p class="font-body text-[0.6875rem] tracking-[0.16em] text-white/40 uppercase">Contact</p>
-        <p class="mt-5 font-body text-[0.9375rem] text-white/55">{contact.label}</p>
-        <a
-          href={contact.applyHref}
-          class="mt-4 inline-flex items-center gap-3 font-body text-[0.8125rem] font-semibold tracking-[0.05em] text-ice uppercase transition-colors duration-[var(--duration-hover)] ease-[var(--ease-out)] hover:text-white"
+        <ul
+          class="site-footer__socials m-0 flex list-none shrink-0 items-center gap-2.5 self-start p-0 sm:self-auto"
+          aria-label="Social media"
         >
-          {contact.applyLabel}
-          <span class="btn-arrow" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <path
-                d="M3 8h10M9 4l4 4-4 4"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="square"
-                stroke-linejoin="miter"></path>
-            </svg>
-          </span>
-        </a>
-
-        <p class="mt-10 font-body text-[0.6875rem] tracking-[0.16em] text-white/40 uppercase">
-          Legal
-        </p>
-        <ul class="mt-5 space-y-3">
           {
-            legalLinks.map((item) => (
-              <li>
-                <a
-                  href={item.href}
-                  class="font-body text-[0.9375rem] text-white/75 transition-colors hover:text-ice"
+            socialProfiles.map((profile) => {
+              const iconPath = socialIcons[profile.id];
+              const icon = (
+                <svg
+                  class="site-footer__social-svg"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
                 >
-                  {item.label}
-                </a>
-              </li>
-            ))
+                  <path fill="currentColor" d={iconPath} />
+                </svg>
+              );
+
+              return (
+                <li>
+                  {profile.href ? (
+                    <a
+                      href={profile.href}
+                      class="site-footer__social is-active"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={profile.label}
+                    >
+                      {icon}
+                    </a>
+                  ) : (
+                    <span
+                      class="site-footer__social is-pending"
+                      aria-label={`${profile.label} (coming soon)`}
+                      title="Link coming soon"
+                    >
+                      {icon}
+                    </span>
+                  )}
+                </li>
+              );
+            })
           }
         </ul>
       </div>
     </div>
+  </div>
 
+  <div class="site-footer__legal-bar">
     <div
-      class="mt-14 flex flex-col gap-3 border-t border-white/10 pt-8 md:mt-16 md:flex-row md:items-center md:justify-between"
+      class="site-footer__legal mx-auto flex min-h-[3.25rem] max-w-[var(--container-max)] flex-col justify-center gap-2 px-[var(--gutter)] py-3.5 sm:min-h-[3.25rem] sm:flex-row sm:items-center sm:justify-between sm:gap-6 md:min-h-14 md:py-0"
     >
-      <p class="font-body text-[0.8125rem] text-white/40">
+      <p class="site-footer__legal-copy font-body text-[0.75rem] leading-snug md:text-[0.8125rem]">
         © {year}{' '}{site.name}. All rights reserved.
       </p>
-      <p class="font-body text-[0.75rem] tracking-[0.08em] text-white/30 uppercase">
-        Premium online physique coaching
+      <p class="site-footer__legal-links font-body text-[0.75rem] leading-snug md:text-[0.8125rem]">
+        {
+          legalLinks.map((item, index) => (
+            <>
+              {index > 0 ? <span class="site-footer__legal-sep mx-2" aria-hidden="true">·</span> : null}
+              <a href={item.href} class="site-footer__legal-link">
+                {item.label}
+              </a>
+            </>
+          ))
+        }
       </p>
     </div>
   </div>
 </footer>
+
+<style>
+  .site-footer__stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: clamp(4.25rem, 10.8vw, 6.75rem);
+    overflow: visible;
+  }
+
+  .site-footer__watermark {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    z-index: 0;
+    margin: 0;
+    padding: 0;
+    width: max-content;
+    max-width: none;
+    transform: translateY(-50%);
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
+    line-height: 0.82;
+    letter-spacing: -0.045em;
+    text-align: left;
+    color: #141618;
+    font-size: clamp(2.75rem, 11vw, 9rem);
+  }
+
+  .site-footer__main {
+    width: 100%;
+  }
+
+  .site-footer__link {
+    color: #f4f3f0;
+    transition: color 180ms ease;
+  }
+
+  .site-footer__link:hover,
+  .site-footer__link:focus-visible {
+    color: #59fffc;
+    outline: none;
+  }
+
+  .site-footer__social {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid #3a3c40;
+    border-radius: 3px;
+    color: #ffffff;
+    background: #08090b;
+    transition:
+      border-color 180ms ease,
+      color 180ms ease;
+  }
+
+  .site-footer__social-svg {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+
+  .site-footer__social.is-pending {
+    cursor: default;
+  }
+
+  .site-footer__social.is-active:hover,
+  .site-footer__social.is-active:focus-visible {
+    border-color: #59fffc;
+    color: #59fffc;
+    outline: none;
+  }
+
+  .site-footer__legal-bar {
+    width: 100%;
+    background: #191b1d;
+  }
+
+  .site-footer__legal-copy,
+  .site-footer__legal-links,
+  .site-footer__legal-sep {
+    color: #aaaaaa;
+  }
+
+  .site-footer__legal-link {
+    color: #aaaaaa;
+    transition: color 180ms ease;
+  }
+
+  .site-footer__legal-link:hover,
+  .site-footer__legal-link:focus-visible {
+    color: #59fffc;
+    outline: none;
+  }
+</style>
+
+<script>
+  function fitFooterWatermark(mark: HTMLElement) {
+    const stage = mark.parentElement;
+    if (!stage) return;
+
+    const target = stage.clientWidth;
+    if (target <= 0) return;
+
+    mark.style.fontSize = '100px';
+    const measured = mark.getBoundingClientRect().width || mark.scrollWidth;
+    if (measured <= 0) return;
+
+    mark.style.fontSize = `${(target / measured) * 100}px`;
+  }
+
+  function initFooterWatermark() {
+    const mark = document.querySelector<HTMLElement>('[data-footer-watermark]');
+    if (!mark) return;
+
+    const run = () => fitFooterWatermark(mark);
+
+    const fontsReady =
+      'fonts' in document ? document.fonts.ready.catch(() => undefined) : Promise.resolve();
+
+    fontsReady.then(() => {
+      run();
+      requestAnimationFrame(run);
+    });
+
+    if (mark.dataset.fitBound === '1') return;
+    mark.dataset.fitBound = '1';
+
+    const stage = mark.parentElement;
+    if (stage && typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => run());
+      ro.observe(stage);
+    } else {
+      window.addEventListener('resize', run, { passive: true });
+    }
+  }
+
+  initFooterWatermark();
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll('[data-footer-watermark]').forEach((el) => {
+      delete (el as HTMLElement).dataset.fitBound;
+    });
+    initFooterWatermark();
+  });
+</script>

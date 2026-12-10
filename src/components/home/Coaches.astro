@@ -4,6 +4,7 @@ import { coaches } from '../../data/coaches';
 ---
 
 <!--
+  Homepage coaches teaser — self-contained (no links to unpublished /coaches pages).
   Background rhythm: Obsidian < lg, Ivory lg+.
   Restore: Coaches.pre-section-rhythm.astro
 -->
@@ -37,18 +38,14 @@ import { coaches } from '../../data/coaches';
       {
         coaches.map((coach) => (
           <li class="min-w-0">
-            <a
-              href={`/coaches/${coach.slug}`}
-              class="interact-lift group rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ice"
-              aria-label={`View profile — ${coach.name}`}
-            >
-              <div class="media-zoom relative aspect-[4/5] overflow-hidden bg-graphite">
+            <article>
+              <div class="relative aspect-[4/5] overflow-hidden bg-graphite">
                 {coach.portraitStatus === 'approved' && coach.portraitSrc ? (
                   <img
-                    src={coach.portraitSrc}
+                    src={coach.portraitSrc.src}
                     alt={coach.portraitAlt ?? coach.name}
-                    width={800}
-                    height={800}
+                    width={coach.portraitSrc.width}
+                    height={coach.portraitSrc.height}
                     loading="lazy"
                     decoding="async"
                     class="absolute inset-0 h-full w-full object-cover object-[center_20%]"
@@ -81,22 +78,8 @@ import { coaches } from '../../data/coaches';
                     Biography pending approval
                   </p>
                 )}
-                <span class="mt-6 inline-flex items-center gap-3 font-body text-[0.8125rem] font-semibold tracking-[0.05em] text-ice uppercase transition-colors duration-[var(--duration-hover)] ease-[var(--ease-out)] group-hover:text-white group-focus-visible:text-white lg:group-hover:text-obsidian lg:group-focus-visible:text-obsidian">
-                  View profile
-                  <span class="btn-arrow" aria-hidden="true">
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                      <path
-                        d="M3 8h10M9 4l4 4-4 4"
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        stroke-linecap="square"
-                        stroke-linejoin="miter"
-                      ></path>
-                    </svg>
-                  </span>
-                </span>
               </div>
-            </a>
+            </article>
           </li>
         ))
       }

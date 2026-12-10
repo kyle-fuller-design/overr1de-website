@@ -70,12 +70,12 @@ export default function ExcusesShowcase({ items }: Props) {
   };
 
   const ctaClassName =
-    'group excuse-cta inline-flex items-center justify-center gap-3 rounded-sm bg-obsidian px-7 py-3.5 font-body text-[0.8125rem] font-semibold tracking-[0.04em] text-white uppercase md:px-9 md:py-4';
+    'group excuse-cta inline-flex items-center justify-center gap-3 rounded-sm border border-obsidian bg-obsidian px-7 py-3.5 font-body text-[0.8125rem] font-semibold tracking-[0.04em] text-white uppercase transition-[color,background-color,border-color] duration-200 ease-[var(--ease-out)] hover:border-ice hover:bg-ice hover:text-obsidian focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ice md:px-9 md:py-4';
 
   const ctaInner = (
-    <span className="excuse-cta__label inline-flex items-center gap-3">
+    <span className="inline-flex items-center gap-3">
       Start your transformation
-      <span className="btn-arrow excuse-cta__arrow" aria-hidden="true">
+      <span className="btn-arrow" aria-hidden="true">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
           <path
             d="M3 8h10M9 4l4 4-4 4"
@@ -208,7 +208,7 @@ export default function ExcusesShowcase({ items }: Props) {
         </div>
 
         <div className="col-start-1 row-start-3 mt-8 min-w-0 self-end">
-          <a href="/apply" className={`${ctaClassName} w-full sm:w-auto`}>
+          <a href="/apply/" className={`${ctaClassName} w-full sm:w-auto`}>
             {ctaInner}
           </a>
         </div>
@@ -218,58 +218,6 @@ export default function ExcusesShowcase({ items }: Props) {
         .excuse-tab:focus-visible {
           outline: 2px solid color-mix(in srgb, var(--color-obsidian) 42%, transparent);
           outline-offset: -2px;
-        }
-
-        .excuse-cta {
-          position: relative;
-          overflow: hidden;
-          isolation: isolate;
-          background-color: var(--color-obsidian);
-          color: var(--color-white);
-        }
-
-        .excuse-cta__label {
-          position: relative;
-          z-index: 2;
-        }
-
-        .excuse-cta__arrow {
-          color: var(--color-ice);
-          transition: color var(--duration-med) var(--ease-out);
-        }
-
-        .excuse-cta::before {
-          content: '';
-          position: absolute;
-          inset: 0;
-          z-index: 1;
-          pointer-events: none;
-          background-color: var(--color-ice);
-          transform: translateX(-101%) skewX(-12deg);
-          transform-origin: center;
-          width: 120%;
-          left: -10%;
-          transition: transform var(--duration-med) var(--ease-out);
-        }
-
-        .excuse-cta:hover,
-        .excuse-cta:focus-visible {
-          color: var(--color-obsidian);
-        }
-
-        .excuse-cta:hover .excuse-cta__arrow,
-        .excuse-cta:focus-visible .excuse-cta__arrow {
-          color: var(--color-obsidian);
-        }
-
-        .excuse-cta:hover::before,
-        .excuse-cta:focus-visible::before {
-          transform: translateX(0) skewX(-12deg);
-        }
-
-        .excuse-cta:focus-visible {
-          outline: 2px solid var(--color-ice);
-          outline-offset: 3px;
         }
 
         .excuse-copy-in {
@@ -288,23 +236,6 @@ export default function ExcusesShowcase({ items }: Props) {
         @media (prefers-reduced-motion: reduce) {
           .excuse-copy-in {
             animation: none !important;
-          }
-
-          .excuse-cta::before {
-            transition: none;
-            transform: none;
-            opacity: 0;
-            width: 100%;
-            left: 0;
-          }
-
-          .excuse-cta:hover::before,
-          .excuse-cta:focus-visible::before {
-            opacity: 1;
-          }
-
-          .excuse-cta__arrow {
-            transition: none;
           }
         }
       `}</style>

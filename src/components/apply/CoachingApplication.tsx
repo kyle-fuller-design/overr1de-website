@@ -75,6 +75,7 @@ export default function CoachingApplication() {
   const [animKey, setAnimKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [companyWebsite, setCompanyWebsite] = useState('');
   const [reduceMotion, setReduceMotion] = useState(false);
   const [exitOpen, setExitOpen] = useState(false);
 
@@ -314,7 +315,7 @@ export default function CoachingApplication() {
         advancingRef.current = true;
         setSubmitting(true);
         setSubmitError(null);
-        const result = await submitApplication(nextAnswers);
+        const result = await submitApplication(nextAnswers, { companyWebsite });
         setSubmitting(false);
         advancingRef.current = false;
         if (!result.ok) {
@@ -327,7 +328,7 @@ export default function CoachingApplication() {
 
       goTo(next, 1);
     },
-    [answers, goTo],
+    [answers, companyWebsite, goTo],
   );
 
   const handleBack = () => {
@@ -626,7 +627,7 @@ export default function CoachingApplication() {
 
       case 'details':
         return (
-          <QuestionFrame title={stepTitle(step)}>
+          <QuestionFrame title={stepTitle(step)} error={primaryError}>
             <DetailsFields
               values={answers.details}
               onChange={(details) => patchAnswers({ details })}
@@ -634,6 +635,12 @@ export default function CoachingApplication() {
               referralFriend={answers.referralFriend}
               referralOther={answers.referralOther}
               onReferralChange={(patch) => patchAnswers(patch)}
+              marketingEmailOptIn={answers.marketingEmailOptIn}
+              onMarketingEmailOptInChange={(marketingEmailOptIn) =>
+                patchAnswers({ marketingEmailOptIn })
+              }
+              companyWebsite={companyWebsite}
+              onCompanyWebsiteChange={setCompanyWebsite}
             />
           </QuestionFrame>
         );

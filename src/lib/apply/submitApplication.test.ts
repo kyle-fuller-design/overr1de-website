@@ -28,13 +28,46 @@ describe('buildSubmissionPayload', () => {
     const payload = buildSubmissionPayload(answers);
     expect(payload.conditionals.eventDate).toBeUndefined();
     expect(payload.referral?.source).toBe('instagram');
-    expect(payload.mode).toBe('development-preview');
+    expect(payload.mode).toBe('live');
     expect(payload.personal.email).toBe('alex@example.com');
     expect(payload.personal.phone).toBe('+447700900123');
     expect(payload.personal.phoneCountry).toBe('GB');
     expect(payload.personal.location).toBeUndefined();
     expect(payload.coaching).not.toHaveProperty('timeline');
     expect(payload.coaching).not.toHaveProperty('why');
+    expect(payload.marketingConsent).toEqual({
+      emailOptIn: false,
+      decidedAt: payload.submittedAt,
+      email: 'alex@example.com',
+      source: 'overr1de-website-apply',
+      wordingVersion: 'v1',
+    });
+  });
+
+  it('records an explicit marketing opt-in against the submitted email only', () => {
+    const answers = {
+      ...emptyAnswers(),
+      goal: 'lose_fat' as const,
+      motivation: ['look_feel_best' as const],
+      experience: 'beginner' as const,
+      challenges: ['time' as const],
+      readiness: 'asap' as const,
+      investment: 'ready_if_fit' as const,
+      details: {
+        firstName: 'Alex',
+        lastName: 'Taylor',
+        age: '29',
+        location: '',
+        email: 'alex@example.com',
+        phoneCountry: 'GB',
+        phone: '07700900123',
+      },
+      marketingEmailOptIn: true,
+    };
+
+    const payload = buildSubmissionPayload(answers);
+    expect(payload.marketingConsent.emailOptIn).toBe(true);
+    expect(payload.marketingConsent.email).toBe('alex@example.com');
   });
 
   it('includes confirmed event date and optional location when provided', () => {

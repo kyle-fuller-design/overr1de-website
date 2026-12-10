@@ -588,10 +588,10 @@ export default function PhilosophyResults({ slides }: Props) {
 
         {/* Desktop CTA stays with the copy column */}
         <a
-          href="/results"
-          className="group btn-ice-fill mt-10 hidden items-center justify-center gap-3 rounded-sm bg-ice px-8 py-3.5 font-body text-[0.8125rem] font-semibold tracking-[0.08em] text-obsidian uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ice lg:inline-flex"
+          href="/results/"
+          className="group mt-10 hidden items-center justify-center gap-3 rounded-sm border border-white bg-white px-8 py-3.5 font-body text-[0.8125rem] font-semibold tracking-[0.08em] text-obsidian uppercase transition-[color,background-color,border-color] duration-200 ease-[var(--ease-out)] hover:border-ice hover:bg-ice hover:text-obsidian focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ice lg:inline-flex"
         >
-          <span className="btn-ice-fill__label inline-flex items-center gap-3">
+          <span className="inline-flex items-center gap-3">
             Explore results
             <span className="btn-arrow" aria-hidden="true">
               →
@@ -755,10 +755,10 @@ export default function PhilosophyResults({ slides }: Props) {
 
         {/* Mobile: CTA beneath gallery, full-width to content gutters */}
         <a
-          href="/results"
-          className="group btn-ice-fill philosophy-mobile-cta mt-8 flex w-full items-center justify-center gap-3 rounded-sm bg-ice px-7 py-3.5 font-body text-[0.75rem] font-semibold tracking-[0.08em] text-obsidian uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ice lg:hidden"
+          href="/results/"
+          className="group philosophy-mobile-cta mt-8 flex w-full items-center justify-center gap-3 rounded-sm border border-white bg-white px-7 py-3.5 font-body text-[0.75rem] font-semibold tracking-[0.08em] text-obsidian uppercase transition-[color,background-color,border-color] duration-200 ease-[var(--ease-out)] hover:border-ice hover:bg-ice hover:text-obsidian focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ice lg:hidden"
         >
-          <span className="btn-ice-fill__label inline-flex items-center gap-3">
+          <span className="inline-flex items-center gap-3">
             Explore results
             <span className="btn-arrow" aria-hidden="true">
               →

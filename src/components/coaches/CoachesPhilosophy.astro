@@ -1,0 +1,39 @@
+---
+import Container from '../ui/Container.astro';
+import { coachesPagePhilosophy } from '../../data/coaches';
+---
+
+<section
+  class="coaches-philosophy bg-obsidian text-white"
+  aria-labelledby="coaches-philosophy-heading"
+  data-nav-surface="dark"
+>
+  <Container class="py-[clamp(5rem,12vw,9.5rem)]">
+    <div class="mx-auto max-w-4xl text-center">
+      <p
+        class="mb-5 font-body text-[0.6875rem] font-medium tracking-[0.18em] text-white/50 uppercase md:mb-6 md:text-[0.75rem] md:tracking-[0.2em]"
+      >
+        {coachesPagePhilosophy.eyebrow}
+      </p>
+      <h2
+        id="coaches-philosophy-heading"
+        class="font-display text-[clamp(2.5rem,8vw,5.75rem)] leading-[0.9] tracking-[-0.04em] text-white"
+      >
+        {
+          coachesPagePhilosophy.headingLines.map((line) => (
+            <span class="block">{line}</span>
+          ))
+        }
+      </h2>
+      <div class="mx-auto mt-8 max-w-2xl space-y-5 md:mt-10 md:space-y-6">
+        {
+          coachesPagePhilosophy.body.map((paragraph) => (
+            <p class="font-body text-[1.0625rem] leading-[1.65] text-white/65 md:text-[1.1875rem] md:leading-[1.7]">
+              {paragraph}
+            </p>
+          ))
+        }
+      </div>
+    </div>
+  </Container>
+</section>
