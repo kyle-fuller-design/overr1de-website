@@ -2,11 +2,12 @@
  * Secure application intake:
  *   Browser → POST /.netlify/functions/submit-application → HighLevel (server-only)
  *
- * Credentials never leave the Function environment.
+ * Uses the modern Netlify Functions format so Blobs context (including strong
+ * consistency / uncachedEdgeURL) is injected automatically. Credentials never
+ * leave the Function environment.
  */
 
-import type { Handler, HandlerEvent } from '@netlify/functions';
-import { connectLambda } from '@netlify/blobs';
+import type { Config, Context } from '@netlify/functions';
 import { loadGhlSubmissionEnv } from '../../server/ghl/env.ts';
 import { validateSubmissionPayload } from '../../server/ghl/validatePayload.ts';
 import {
@@ -22,79 +23,62 @@ import {
   releaseSubmission,
 } from '../../server/ghl/idempotency.ts';
 
-const JSON_HEADERS = {
+const PUBLIC_ERROR = 'Unable to submit your application. Please try again.';
+
+const JSON_HEADERS: HeadersInit = {
   'Content-Type': 'application/json',
   'Cache-Control': 'no-store',
 };
 
-const PUBLIC_ERROR = 'Unable to submit your application. Please try again.';
-
-function json(statusCode: number, body: Record<string, unknown>, extraHeaders?: Record<string, string>) {
-  return {
-    statusCode,
+function json(
+  status: number,
+  body: Record<string, unknown>,
+  extraHeaders?: HeadersInit,
+): Response {
+  return new Response(JSON.stringify(body), {
+    status,
     headers: { ...JSON_HEADERS, ...extraHeaders },
-    body: JSON.stringify(body),
-  };
+  });
 }
 
-function clientIp(event: HandlerEvent): string {
-  const forwarded = event.headers['x-forwarded-for'] ?? event.headers['X-Forwarded-For'];
-  if (typeof forwarded === 'string' && forwarded.trim()) {
+function clientIp(req: Request, context: Context): string {
+  const forwarded = req.headers.get('x-forwarded-for');
+  if (forwarded?.trim()) {
     return forwarded.split(',')[0]?.trim() || 'unknown';
   }
-  return event.headers['client-ip'] || event.headers['x-nf-client-connection-ip'] || 'unknown';
+  return (
+    req.headers.get('client-ip') ||
+    req.headers.get('x-nf-client-connection-ip') ||
+    context.ip ||
+    'unknown'
+  );
 }
 
-function parseBody(event: HandlerEvent): unknown {
-  if (!event.body) return null;
-  const raw = event.isBase64Encoded
-    ? Buffer.from(event.body, 'base64').toString('utf8')
-    : event.body;
+async function parseBody(req: Request): Promise<unknown> {
   try {
-    return JSON.parse(raw) as unknown;
+    return await req.json();
   } catch {
     return null;
   }
 }
 
-function connectBlobsIfPresent(event: HandlerEvent): void {
-  const blobs = (event as HandlerEvent & { blobs?: unknown }).blobs;
-  if (typeof blobs === 'string' && blobs.length > 0) {
-    // Required for classic Functions so @netlify/blobs can authenticate.
-    // Failure is not swallowed — beginSubmission / consent audit fail closed
-    // when Blobs is unavailable in Netlify runtimes.
-    connectLambda(event as Parameters<typeof connectLambda>[0]);
-  }
-}
-
-export const handler: Handler = async (event: HandlerEvent) => {
-  try {
-    connectBlobsIfPresent(event);
-  } catch (error) {
-    console.error('[submit-application]', {
-      step: 'connect-blobs',
-      error: error instanceof Error ? error.message : 'unknown',
-    });
-    return json(503, { ok: false, error: PUBLIC_ERROR });
-  }
-
-  if (event.httpMethod === 'OPTIONS') {
-    return {
-      statusCode: 204,
+export default async (req: Request, context: Context): Promise<Response> => {
+  if (req.method === 'OPTIONS') {
+    return new Response('', {
+      status: 204,
       headers: {
         ...JSON_HEADERS,
         'Access-Control-Allow-Methods': 'POST, OPTIONS',
         'Access-Control-Allow-Headers': 'Content-Type, Idempotency-Key',
       },
-      body: '',
-    };
+    });
   }
 
-  if (event.httpMethod !== 'POST') {
+  if (req.method !== 'POST') {
     return json(405, { ok: false, error: 'Method not allowed.' });
   }
 
-  const ip = clientIp(event);
+  const ip = clientIp(req, context);
   const ipLimit = consumeRateLimit(`ip:${ip}`, 8, 15 * 60 * 1000);
   if (!ipLimit.allowed) {
     return json(
@@ -104,7 +88,7 @@ export const handler: Handler = async (event: HandlerEvent) => {
     );
   }
 
-  const body = parseBody(event);
+  const body = await parseBody(req);
   if (!body || typeof body !== 'object') {
     return json(400, { ok: false, error: 'Invalid request.' });
   }
@@ -117,7 +101,10 @@ export const handler: Handler = async (event: HandlerEvent) => {
 
   const validated = validateSubmissionPayload(record);
   if (!validated.ok) {
-    return json(400, { ok: false, error: 'Please check your application details and try again.' });
+    return json(400, {
+      ok: false,
+      error: 'Please check your application details and try again.',
+    });
   }
 
   const payload = validated.payload;
@@ -146,12 +133,8 @@ export const handler: Handler = async (event: HandlerEvent) => {
     return json(503, { ok: false, error: PUBLIC_ERROR });
   }
 
-  const idempotencyHeader =
-    event.headers['idempotency-key'] ?? event.headers['Idempotency-Key'] ?? null;
-  const idemKey = buildIdempotencyKey(
-    payload.personal.email,
-    typeof idempotencyHeader === 'string' ? idempotencyHeader : null,
-  );
+  const idempotencyHeader = req.headers.get('idempotency-key');
+  const idemKey = buildIdempotencyKey(payload.personal.email, idempotencyHeader);
 
   try {
     const gate = await beginSubmission(idemKey);
@@ -232,6 +215,25 @@ export const handler: Handler = async (event: HandlerEvent) => {
       });
       return json(503, { ok: false, error: PUBLIC_ERROR });
     }
+    // BlobsConsistencyError and other store failures must fail closed, not 502.
+    const name = error instanceof Error ? error.name : '';
+    const message = error instanceof Error ? error.message : '';
+    if (
+      name === 'BlobsConsistencyError' ||
+      message.includes('uncachedEdgeURL') ||
+      message.includes('Netlify Blobs')
+    ) {
+      console.error('[submit-application]', {
+        step: 'durable-store',
+        error: name || 'blobs',
+      });
+      return json(503, { ok: false, error: PUBLIC_ERROR });
+    }
     throw error;
   }
+};
+
+/** Keep the classic Functions URL used by the apply form. */
+export const config: Config = {
+  path: '/.netlify/functions/submit-application',
 };

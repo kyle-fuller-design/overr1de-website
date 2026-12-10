@@ -21,4 +21,11 @@ export const applyConfig = {
    * refuses CRM writes. Set false only when go-live CRM intake is approved.
    */
   isDevelopmentPreview: false,
+  /**
+   * When false, confirmation copy states that applications are not being
+   * processed — required while `GHL_SUBMISSION_MODE=dry-run` (or off) so public
+   * visitors are not told their application was received for review.
+   * Set true only when flipping the Function to live CRM intake.
+   */
+  intakeLive: false,
 } as const;

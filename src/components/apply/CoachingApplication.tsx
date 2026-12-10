@@ -23,7 +23,10 @@ import {
   getProgressMeta,
   isUnderAgeApplicant,
 } from '../../lib/apply/flow';
-import { submitApplication } from '../../lib/apply/submitApplication';
+import {
+  submitApplication,
+  type SubmissionResponseMode,
+} from '../../lib/apply/submitApplication';
 import { isStepComplete, validateStep, type FieldErrors } from '../../lib/apply/validation';
 import AnswerCard from './AnswerCard';
 import ApplyExitDialog from './ApplyExitDialog';
@@ -75,6 +78,9 @@ export default function CoachingApplication() {
   const [animKey, setAnimKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [confirmationMode, setConfirmationMode] = useState<
+    SubmissionResponseMode | undefined
+  >(undefined);
   const [companyWebsite, setCompanyWebsite] = useState('');
   const [reduceMotion, setReduceMotion] = useState(false);
   const [exitOpen, setExitOpen] = useState(false);
@@ -322,6 +328,7 @@ export default function CoachingApplication() {
           setSubmitError(result.error);
           return;
         }
+        setConfirmationMode(result.mode);
         goTo('confirmation', 1);
         return;
       }
@@ -423,7 +430,7 @@ export default function CoachingApplication() {
       case 'ineligible':
         return <IneligibleScreen />;
       case 'confirmation':
-        return <ConfirmationScreen isDevPreview={applyConfig.isDevelopmentPreview} />;
+        return <ConfirmationScreen mode={confirmationMode} />;
 
       case 'goal':
         return (
@@ -666,7 +673,7 @@ export default function CoachingApplication() {
 
   const isLastQuestionnaireStep = step === 'details';
   const resolvedContinueLabel = isLastQuestionnaireStep
-    ? applyConfig.isDevelopmentPreview
+    ? applyConfig.isDevelopmentPreview || !applyConfig.intakeLive
       ? 'Submit test application'
       : 'Submit application'
     : 'Continue';

@@ -81,8 +81,19 @@ export function buildSubmissionPayload(
   };
 }
 
+export type SubmissionResponseMode =
+  | 'live'
+  | 'dry-run'
+  | 'development-preview'
+  | 'off';
+
 export type SubmitResult =
-  | { ok: true; payload: ApplicationSubmissionPayload }
+  | {
+      ok: true;
+      payload: ApplicationSubmissionPayload;
+      /** Server-reported processing mode. Absent only for offline local preview. */
+      mode?: SubmissionResponseMode;
+    }
   | { ok: false; error: string };
 
 export type SubmitApplicationOptions = {
@@ -128,12 +139,26 @@ export async function submitApplication(
           }),
         });
         if (response.ok) {
-          return { ok: true, payload };
+          let mode: SubmissionResponseMode | undefined;
+          try {
+            const data = (await response.json()) as { mode?: string };
+            if (
+              data.mode === 'live' ||
+              data.mode === 'dry-run' ||
+              data.mode === 'development-preview' ||
+              data.mode === 'off'
+            ) {
+              mode = data.mode;
+            }
+          } catch {
+            mode = 'development-preview';
+          }
+          return { ok: true, payload, mode: mode ?? 'development-preview' };
         }
       } catch {
         // Function not running under plain `astro dev` — preview-only success.
       }
-      return { ok: true, payload };
+      return { ok: true, payload, mode: 'development-preview' };
     }
 
     const response = await fetch(SUBMIT_URL, {
@@ -148,9 +173,13 @@ export async function submitApplication(
       }),
     });
 
-    let data: { ok?: boolean; error?: string } | null = null;
+    let data: { ok?: boolean; error?: string; mode?: string } | null = null;
     try {
-      data = (await response.json()) as { ok?: boolean; error?: string };
+      data = (await response.json()) as {
+        ok?: boolean;
+        error?: string;
+        mode?: string;
+      };
     } catch {
       data = null;
     }
@@ -165,7 +194,15 @@ export async function submitApplication(
       };
     }
 
-    return { ok: true, payload };
+    const mode =
+      data.mode === 'live' ||
+      data.mode === 'dry-run' ||
+      data.mode === 'development-preview' ||
+      data.mode === 'off'
+        ? data.mode
+        : undefined;
+
+    return { ok: true, payload, mode };
   } catch {
     return {
       ok: false,
