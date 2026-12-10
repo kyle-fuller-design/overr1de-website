@@ -154,8 +154,16 @@ export function resetIdempotencyState(): void {
   blobsStorePromise = null;
 }
 
+/**
+ * Blobs keys are path/URL-like: raw `+` in emails is decoded as a space.
+ * Encode the email segment so plus-addressing stays stable.
+ */
+export function blobSafeEmailKey(email: string): string {
+  return encodeURIComponent(email.trim().toLowerCase());
+}
+
 export function buildIdempotencyKey(email: string, clientKey?: string | null): string {
-  const normalizedEmail = email.trim().toLowerCase();
+  const normalizedEmail = blobSafeEmailKey(email);
   if (clientKey && clientKey.trim()) {
     return `${normalizedEmail}::${clientKey.trim().slice(0, 120)}`;
   }

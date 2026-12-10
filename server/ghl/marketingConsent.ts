@@ -313,8 +313,13 @@ let blobsAuditPromise: Promise<ConsentAuditStore | null> | null = null;
 
 const AUDIT_STORE_NAME = 'overr1de-marketing-consent';
 
+function auditEmailSegment(email: string): string {
+  // Blobs keys treat raw `+` as space — encode before path-safe filtering.
+  return encodeURIComponent(email.trim().toLowerCase()).replace(/[^a-z0-9@._%+-]/gi, '_');
+}
+
 function auditKey(email: string, decidedAt: string, suffix: string): string {
-  const safeEmail = email.trim().toLowerCase().replace(/[^a-z0-9@._+-]/gi, '_');
+  const safeEmail = auditEmailSegment(email);
   const safeAt = decidedAt.replace(/[^0-9T:+.-]/g, '_');
   return `${safeEmail}/${safeAt}/${suffix}`;
 }
@@ -335,8 +340,7 @@ async function tryCreateBlobsAuditStore(): Promise<{
           });
         },
         async listForEmail(email) {
-          const normalized = email.trim().toLowerCase();
-          const prefix = `${normalized.replace(/[^a-z0-9@._+-]/gi, '_')}/`;
+          const prefix = `${auditEmailSegment(email)}/`;
           const listed = await store.list({ prefix });
           const events: MarketingConsentAuditEvent[] = [];
           for (const blob of listed.blobs) {

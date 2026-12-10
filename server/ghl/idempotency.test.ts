@@ -39,13 +39,16 @@ afterEach(() => {
 describe('buildIdempotencyKey', () => {
   it('uses client key when provided', () => {
     expect(buildIdempotencyKey('Alex@Example.com', 'abc-123')).toBe(
-      'alex@example.com::abc-123',
+      `${encodeURIComponent('alex@example.com')}::abc-123`,
+    );
+    expect(buildIdempotencyKey('alex+test@example.com', 'abc-123')).toBe(
+      `${encodeURIComponent('alex+test@example.com')}::abc-123`,
     );
   });
 
   it('falls back to UTC minute window without a client key', () => {
     const key = buildIdempotencyKey('alex@example.com');
-    expect(key.startsWith('alex@example.com::')).toBe(true);
+    expect(key.startsWith(`${encodeURIComponent('alex@example.com')}::`)).toBe(true);
     expect(key.split('::')[1]?.length).toBe(16);
   });
 });
