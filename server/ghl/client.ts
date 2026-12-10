@@ -15,7 +15,7 @@ export class GhlApiError extends Error {
 }
 
 type GhlRequestOptions = {
-  method?: 'GET' | 'POST' | 'PUT';
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   query?: Record<string, string | undefined>;
   body?: unknown;
 };
@@ -249,6 +249,17 @@ export class GhlClient {
   addContactTags(contactId: string, tags: string[]): Promise<unknown> {
     return this.request(`/contacts/${encodeURIComponent(contactId)}/tags`, {
       method: 'POST',
+      body: { tags },
+    });
+  }
+
+  /**
+   * Remove specific tags from a contact (DELETE /contacts/{id}/tags).
+   * Tags the contact does not have are ignored. Unrelated tags are preserved.
+   */
+  removeContactTags(contactId: string, tags: string[]): Promise<unknown> {
+    return this.request(`/contacts/${encodeURIComponent(contactId)}/tags`, {
+      method: 'DELETE',
       body: { tags },
     });
   }

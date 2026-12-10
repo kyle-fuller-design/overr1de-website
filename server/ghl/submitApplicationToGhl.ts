@@ -98,15 +98,37 @@ async function findPhoneMatch(
   return null;
 }
 
-function reviewTagsFor(flags: string[]): string[] {
+function needsIdentityReviewTag(flags: readonly string[]): boolean {
+  return flags.includes('identity_conflict') || flags.includes('identifier_deferred');
+}
+
+function reviewTagsToAdd(flags: readonly string[]): string[] {
   const tags: string[] = [];
-  if (flags.includes('identity_conflict') || flags.includes('identifier_deferred')) {
+  if (needsIdentityReviewTag(flags)) {
     tags.push(REVIEW_TAGS.identityReview);
   }
   if (flags.includes('client_review')) {
     tags.push(REVIEW_TAGS.clientReview);
   }
   return tags;
+}
+
+/**
+ * Keep overr1de-identity-review aligned with THIS submission's identity outcome.
+ * Add when conflict/deferred; remove after a clean success. Never touches other tags.
+ */
+async function syncReviewTags(
+  client: GhlClient,
+  contactId: string,
+  flags: readonly string[],
+): Promise<void> {
+  const toAdd = reviewTagsToAdd(flags);
+  if (toAdd.length) {
+    await client.addContactTags(contactId, toAdd);
+  }
+  if (!needsIdentityReviewTag(flags)) {
+    await client.removeContactTags(contactId, [REVIEW_TAGS.identityReview]);
+  }
 }
 
 /** Non-sensitive identity-resolution log (no emails/phones/tokens). */
@@ -443,10 +465,7 @@ export async function submitApplicationToGhl(
     const identityFlags = identity.reviewFlags;
 
     step = 'contact-tags';
-    const tags = reviewTagsFor(reviewFlags);
-    if (tags.length) {
-      await client.addContactTags(contactId, tags);
-    }
+    await syncReviewTags(client, contactId, reviewFlags);
 
     let opportunityId: string | null = null;
     let opportunityCreated = false;

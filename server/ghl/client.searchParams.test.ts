@@ -136,6 +136,14 @@ describe('GhlClient request contracts', () => {
 
     await client.addContactTags('contact_1', ['tag']);
     expect(String(fetchMock.mock.calls.at(-1)?.[0])).toMatch(/\/contacts\/contact_1\/tags$/);
+    expect((fetchMock.mock.calls.at(-1)?.[1] as { method?: string }).method).toBe('POST');
+
+    await client.removeContactTags('contact_1', ['overr1de-identity-review']);
+    expect(String(fetchMock.mock.calls.at(-1)?.[0])).toMatch(/\/contacts\/contact_1\/tags$/);
+    expect((fetchMock.mock.calls.at(-1)?.[1] as { method?: string }).method).toBe('DELETE');
+    expect(JSON.parse(String((fetchMock.mock.calls.at(-1)?.[1] as { body?: string }).body))).toEqual({
+      tags: ['overr1de-identity-review'],
+    });
 
     await client.createOpportunity({
       locationId: 'loc_1',

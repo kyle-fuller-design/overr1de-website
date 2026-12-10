@@ -11,6 +11,7 @@ vi.mock('./client.ts', () => {
   const getDuplicateContact = vi.fn();
   const searchContacts = vi.fn();
   const addContactTags = vi.fn();
+  const removeContactTags = vi.fn();
   const searchOpportunities = vi.fn();
   const createOpportunity = vi.fn();
   const updateOpportunity = vi.fn();
@@ -21,6 +22,7 @@ vi.mock('./client.ts', () => {
     getDuplicateContact = getDuplicateContact;
     searchContacts = searchContacts;
     addContactTags = addContactTags;
+    removeContactTags = removeContactTags;
     searchOpportunities = searchOpportunities;
     createOpportunity = createOpportunity;
     updateOpportunity = updateOpportunity;
@@ -44,6 +46,7 @@ vi.mock('./client.ts', () => {
       getDuplicateContact,
       searchContacts,
       addContactTags,
+      removeContactTags,
       searchOpportunities,
       createOpportunity,
       updateOpportunity,
@@ -77,6 +80,7 @@ const mocks = (clientModule as unknown as {
     getDuplicateContact: ReturnType<typeof vi.fn>;
     searchContacts: ReturnType<typeof vi.fn>;
     addContactTags: ReturnType<typeof vi.fn>;
+    removeContactTags: ReturnType<typeof vi.fn>;
     searchOpportunities: ReturnType<typeof vi.fn>;
     createOpportunity: ReturnType<typeof vi.fn>;
     updateOpportunity: ReturnType<typeof vi.fn>;
@@ -269,6 +273,11 @@ describe('submitApplicationToGhl', () => {
     expect(customFieldIds(finalWrite)).toContain(submittedPhoneFieldId);
     expect(customFieldValue(finalWrite, submittedAtFieldId)).toBe(payload.submittedAt);
     expect(customFieldValue(finalWrite, identityReviewFieldId)).toBe('None');
+    // Clean identity → clear sticky review tag (HL ignores if absent).
+    expect(mocks.removeContactTags).toHaveBeenCalledWith('contact_1', [
+      REVIEW_TAGS.identityReview,
+    ]);
+    expect(mocks.addContactTags).not.toHaveBeenCalled();
 
     const snapshot = await getApplicationSubmissionSnapshot(
       payload.personal.email,
@@ -359,6 +368,7 @@ describe('submitApplicationToGhl', () => {
     expect(mocks.addContactTags).toHaveBeenCalledWith('contact_A', [
       REVIEW_TAGS.identityReview,
     ]);
+    expect(mocks.removeContactTags).not.toHaveBeenCalled();
     expect(JSON.stringify(mocks.updateContact.mock.calls)).not.toMatch(/other@example\.com|contact_B/);
 
     const finalWrite = mocks.updateContact.mock.calls.at(-1)?.[1] as Record<string, unknown>;
@@ -455,6 +465,7 @@ describe('submitApplicationToGhl', () => {
     expect(mocks.addContactTags).toHaveBeenCalledWith('contact_1', [
       REVIEW_TAGS.identityReview,
     ]);
+    expect(mocks.removeContactTags).not.toHaveBeenCalled();
   });
 
   it('rejects when persisted primary email is not the submitted address', async () => {
@@ -548,6 +559,7 @@ describe('submitApplicationToGhl', () => {
         },
       ],
     });
+    mocks.removeContactTags.mockResolvedValue({});
 
     const result = await submitApplicationToGhl(env, payload);
     expect(result.ok).toBe(true);
@@ -557,6 +569,51 @@ describe('submitApplicationToGhl', () => {
     const answerWrite = mocks.updateContact.mock.calls[0]?.[1] as Record<string, unknown>;
     expect(answerWrite.phone).toBe('+447700900123');
     expect(customFieldValue(answerWrite, submittedPhoneFieldId)).toBe('+447700900123');
+    expect(mocks.removeContactTags).toHaveBeenCalledWith('contact_1', [
+      REVIEW_TAGS.identityReview,
+    ]);
+  });
+
+  it('removes overr1de-identity-review after a clean resubmit without adding it', async () => {
+    memorySnapshotStore();
+    mocks.getDuplicateContact.mockResolvedValue({
+      contact: {
+        id: 'contact_1',
+        email: 'alex@example.com',
+        phone: '+447700900123',
+      },
+    });
+    mocks.searchContacts.mockResolvedValue({ contacts: [] });
+    mocks.updateContact.mockResolvedValue({ contact: { id: 'contact_1' } });
+    mocks.getContact.mockResolvedValue({
+      contact: {
+        id: 'contact_1',
+        email: 'alex@example.com',
+        phone: '+447700900123',
+        tags: [REVIEW_TAGS.identityReview, 'unrelated-ops-tag'],
+      },
+    });
+    mocks.searchOpportunities.mockResolvedValue({
+      opportunities: [
+        {
+          id: 'opp_open',
+          status: 'open',
+          pipelineStageId: ONLINE_COACHING_STAGES.newApplication,
+          name: 'Alex Taylor',
+        },
+      ],
+    });
+    mocks.removeContactTags.mockResolvedValue({});
+
+    const result = await submitApplicationToGhl(env, payload);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.reviewFlags).toEqual([]);
+    expect(mocks.addContactTags).not.toHaveBeenCalled();
+    expect(mocks.removeContactTags).toHaveBeenCalledWith('contact_1', [
+      REVIEW_TAGS.identityReview,
+    ]);
+    expect(mocks.removeContactTags.mock.calls[0]?.[1]).not.toContain('unrelated-ops-tag');
   });
 
   it('retains distinct submission snapshots when applications arrive close together', async () => {

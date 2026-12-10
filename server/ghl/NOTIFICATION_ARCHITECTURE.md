@@ -165,6 +165,22 @@ Never leave **both** Opportunity Created and Submitted At email actions active f
 
 Identity-conflict success still gets emails for the **submission contact** only; unrelated contact B is untouched and never appears in merge fields.
 
+### Residual HighLevel notification timing limitation (accepted)
+
+Internal and applicant emails are driven by **Contact Changed → Submitted At Has Changed**. Merge fields in those emails are resolved by HighLevel at **send/render time** from the contact record.
+
+Mitigations already in place (keep these; do **not** introduce a second notification architecture yet):
+
+- Final CRM write is **atomic**: full Coaching Application custom-field set (including **Submitted Phone** + **Identity Review**) + **Submitted At** in one update, so the trigger and the answer set move together for that submission.
+- **Netlify Blobs** submission snapshots (`overr1de-application-submissions`, keyed by email + `submittedAt`) retain the exact payload if contact fields are later overwritten by another application.
+- Durable idempotency prevents accidental double Submitted At writes for the same client key.
+
+**Residual risk:** if two genuine applications for the **same contact** finalize milliseconds apart, HighLevel may still deliver one of the Contact Changed emails after the second final write. In that narrow race, merge fields in the delayed email can reflect the later application. Ops truth for the earlier submission remains the Blobs snapshot + CRM history, not a guarantee that every delayed HL email body matches its original Submitted At. Changing this would require a different notification architecture (out of scope for now).
+
+### Identity review tag sync
+
+`overr1de-identity-review` is added when this submission has `identity_conflict` or `identifier_deferred`, and **removed** after a successful clean submission (no unresolved identity flags). Unrelated tags are never removed. The Identity Review **custom field** remains the report source of truth in the internal email (neutral Personal Details row; Submitted Phone always shown).
+
 ---
 
 ## 8. Location dedupe (unchanged)
@@ -187,6 +203,7 @@ Do not flip these for this migration.
 - [ ] HL: v2 workflows built with Contact Changed → Submitted At Has Changed  
 - [ ] HL: Allow Re-entry ON; short path; no Submitted At writes inside workflow  
 - [ ] HL: old Opportunity Created **email** actions disabled at cutover  
-- [x] Templates: existing approved HTML only (unchanged)  
+- [x] Templates: internal HTML uses Submitted Phone + neutral Identity Review row (paste from repo when updating HL)  
 - [x] Dry-run until live test window  
- 
+- [x] Residual HL notification timing limitation documented (§7); no alternate architecture yet  
+
