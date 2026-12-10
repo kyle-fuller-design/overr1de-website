@@ -64,8 +64,9 @@ async function parseBody(req: Request): Promise<unknown> {
 
 export default async (req: Request, context: Context): Promise<Response> => {
   if (req.method === 'OPTIONS') {
-    return new Response('', {
-      status: 204,
+    // Use 200 + null body — Netlify's Node Response rejects status 204.
+    return new Response(null, {
+      status: 200,
       headers: {
         ...JSON_HEADERS,
         'Access-Control-Allow-Methods': 'POST, OPTIONS',
